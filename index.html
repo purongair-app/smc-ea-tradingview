@@ -17,7 +17,6 @@
       --red: #f23645;
       --blue: #2962ff;
       --gold: #f59e0b;
-      --purple: #9c27b0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif; }
@@ -26,25 +25,24 @@
     /* Top Toolbar */
     .topbar {
       height: 44px; background: var(--bg-main); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; padding: 0 10px; gap: 6px; font-size: 13px; flex-shrink: 0;
+      display: flex; align-items: center; padding: 0 10px; gap: 6px; font-size: 13px; flex-shrink: 0; overflow-x: auto;
     }
     .brand-badge {
       background: linear-gradient(135deg, #2962ff, #089981); color: #fff; font-weight: 700;
-      padding: 4px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 0.5px;
+      padding: 4px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 0.5px; white-space: nowrap;
     }
-    .divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+    .divider { width: 1px; height: 22px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
     select, .tb-btn {
       background: transparent; color: var(--text-main); border: 1px solid transparent;
       padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
-      transition: background 0.15s;
+      transition: background 0.15s; white-space: nowrap;
     }
     select:hover, .tb-btn:hover { background: var(--bg-hover); }
     select option { background: var(--bg-panel); color: var(--text-main); }
-    .tb-btn.active { color: var(--blue); background: rgba(41, 98, 255, 0.15); }
     .tb-btn.toggle-on { color: var(--green-bright); border-color: rgba(0, 230, 118, 0.3); background: rgba(8, 153, 129, 0.15); }
     .tb-btn.toggle-off { color: var(--text-muted); }
 
-    .tf-group { display: flex; gap: 2px; }
+    .tf-group, .zoom-group { display: flex; gap: 2px; align-items: center; }
     .tf-btn {
       background: transparent; border: none; color: var(--text-muted); padding: 4px 7px;
       border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
@@ -52,9 +50,15 @@
     .tf-btn:hover { background: var(--bg-hover); color: var(--text-main); }
     .tf-btn.active { color: var(--blue); background: rgba(41, 98, 255, 0.18); }
 
+    .zoom-btn {
+      background: var(--bg-panel); border: 1px solid #363a45; color: var(--text-main);
+      padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .zoom-btn:hover { background: var(--bg-hover); color: #fff; }
+
     .live-pill {
       margin-left: auto; display: flex; align-items: center; gap: 6px;
-      background: var(--bg-panel); padding: 4px 10px; border-radius: 12px; font-size: 11px;
+      background: var(--bg-panel); padding: 4px 10px; border-radius: 12px; font-size: 11px; white-space: nowrap;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); box-shadow: 0 0 8px var(--green-bright); }
     .dot.sim { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
@@ -75,12 +79,13 @@
     .tool-btn.active { background: rgba(41, 98, 255, 0.2); color: var(--blue); }
 
     /* Chart Area */
-    .chart-wrap { flex: 1; position: relative; background: var(--bg-main); overflow: hidden; }
+    .chart-wrap { flex: 1; position: relative; background: var(--bg-main); overflow: hidden; touch-action: none; }
     canvas#chartCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
-    /* Floating Top-Left HUD (TradingView OHLC + Quick Order) */
+    /* Floating Top-Left HUD (TradingView OHLC + Quick Order + SMC TP/SL Box) */
     .hud-topleft {
-      position: absolute; top: 10px; left: 12px; pointer-events: none; display: flex; flex-direction: column; gap: 6px; z-index: 5;
+      position: absolute; top: 8px; left: 10px; pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px; z-index: 6; align-items: flex-start;
     }
     .ohlc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; }
     .sym-title { font-weight: 700; font-size: 14px; color: #fff; }
@@ -91,23 +96,30 @@
     .order-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; }
     .trade-btn {
       padding: 4px 10px; border-radius: 4px; border: 1px solid; cursor: pointer;
-      display: flex; flex-direction: column; min-width: 84px; transition: transform 0.1s;
+      display: flex; flex-direction: column; min-width: 86px; transition: transform 0.1s;
     }
     .trade-btn:active { transform: scale(0.97); }
-    .btn-sell { background: rgba(242, 54, 69, 0.15); border-color: var(--red); color: #fff; }
-    .btn-buy { background: rgba(41, 98, 255, 0.15); border-color: var(--blue); color: #fff; }
+    .btn-sell { background: rgba(242, 54, 69, 0.16); border-color: var(--red); color: #fff; }
+    .btn-buy { background: rgba(41, 98, 255, 0.16); border-color: var(--blue); color: #fff; }
     .trade-price { font-family: monospace; font-size: 13px; font-weight: 700; }
     .trade-sub { font-size: 10px; opacity: 0.85; }
     .spread-badge { font-size: 11px; color: var(--text-muted); font-family: monospace; }
 
-    /* Floating SMC EA Dashboard (Top-Right like reference image) */
+    /* SMC EA Dashboard Box (Moved to Top-Left under Quick Order) */
     .smc-panel {
-      position: absolute; top: 10px; right: 68px; width: 220px;
-      background: rgba(22, 26, 37, 0.92); border: 1px solid #363a45; border-radius: 4px;
-      font-size: 11px; z-index: 6; backdrop-filter: blur(4px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      pointer-events: auto; width: 215px;
+      background: rgba(22, 26, 37, 0.90); border: 1px solid #363a45; border-radius: 4px;
+      font-size: 11px; backdrop-filter: blur(4px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      overflow: hidden;
     }
+    .smc-collapse-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 3px 7px; background: #181c27; border-bottom: 1px solid #2e3340;
+      font-size: 10px; font-weight: 700; color: #b2b5be; cursor: pointer;
+    }
+    .smc-collapse-bar:hover { color: #fff; background: #232836; }
     .smc-table { width: 100%; border-collapse: collapse; }
-    .smc-table th, .smc-table td { border: 1px solid #2e3340; padding: 3px 6px; text-align: center; }
+    .smc-table th, .smc-table td { border: 1px solid #2e3340; padding: 2.5px 6px; text-align: center; }
     .hdr-long { background: #1b7a43; color: #fff; font-weight: 700; }
     .hdr-short { background: #b71c1c; color: #fff; font-weight: 700; }
     .hdr-dark { background: #1e222d; color: #d1d4dc; font-weight: 600; }
@@ -116,7 +128,7 @@
     .status-blue { background: #1565c0; color: #fff; font-weight: 700; }
     .status-up { background: #1b7a43; color: #fff; font-weight: 700; }
     .status-dn { background: #b71c1c; color: #fff; font-weight: 700; }
-    .pattern-row { background: #262b38; color: #ffd54f; font-weight: 700; font-size: 11px; }
+    .pattern-row { background: #262b38; color: #ffd54f; font-weight: 700; font-size: 10.5px; }
 
     /* Bottom EA Portfolio & Risk Bar */
     .bottombar {
@@ -197,9 +209,18 @@
 
     <div class="divider"></div>
 
+    <!-- Zoom Controls -->
+    <div class="zoom-group" title="ย่อ/ขยายกราฟ (หรือหมุนลูกกลิ้งเมาส์ / ลากแถบราคาด้านขวา)">
+      <button class="zoom-btn" id="btnZoomOut">➖ ย่อ</button>
+      <button class="zoom-btn" id="btnZoomIn">➕ ขยาย</button>
+      <button class="zoom-btn" id="btnAutoScale">Auto</button>
+    </div>
+
+    <div class="divider"></div>
+
     <button class="tb-btn toggle-on" id="btnToggleSMC">SMC Structure: ON</button>
-    <button class="tb-btn toggle-on" id="btnTogglePatterns">Chart Patterns: ON</button>
-    <button class="tb-btn toggle-on" id="btnToggleBands">Trend Bands: ON</button>
+    <button class="tb-btn toggle-on" id="btnTogglePatterns">Patterns: ON</button>
+    <button class="tb-btn toggle-on" id="btnToggleBands">Bands: ON</button>
     <button class="tb-btn" id="btnPatternGuide">📖 คู่มือ Pattern</button>
 
     <div class="live-pill">
@@ -212,7 +233,7 @@
   <div class="workspace">
     <!-- Left Drawing Tools -->
     <div class="leftbar">
-      <button class="tool-btn active" data-tool="cursor" title="กากบาท (Crosshair)">✛</button>
+      <button class="tool-btn active" data-tool="cursor" title="กากบาท / เลื่อนกราฟ (Crosshair)">✛</button>
       <button class="tool-btn" data-tool="trendline" title="เส้นแนวโน้ม (Trend Line)">╱</button>
       <button class="tool-btn" data-tool="hline" title="เส้นแนวนอน (Horizontal Line)">─</button>
       <button class="tool-btn" data-tool="rect" title="กล่องโซน (Supply/Demand Box)">▭</button>
@@ -226,7 +247,7 @@
     <div class="chart-wrap" id="chartContainer">
       <canvas id="chartCanvas"></canvas>
 
-      <!-- Top-Left OHLC & Quick Trade -->
+      <!-- Top-Left HUD: OHLC + Quick Trade + SMC TP/SL Box -->
       <div class="hud-topleft">
         <div class="ohlc-row">
           <span class="sym-title" id="hudSymbol">PAXGUSDT · 5 · BINANCE LIVE</span>
@@ -235,39 +256,44 @@
           <span class="ohlc-val">ต่ำ<span id="hudL">-</span></span>
           <span class="ohlc-val">ปิด<span id="hudC">-</span></span>
         </div>
+
         <div class="order-box">
           <button class="trade-btn btn-sell" id="quickSellBtn">
             <span class="trade-price" id="sellPriceTxt">0.00</span>
             <span class="trade-sub">ขาย (SHORT)</span>
           </button>
-          <span class="spread-badge" id="spreadTxt">0.5</span>
+          <span class="spread-badge" id="spreadTxt">0.50</span>
           <button class="trade-btn btn-buy" id="quickBuyBtn">
             <span class="trade-price" id="buyPriceTxt">0.00</span>
             <span class="trade-sub">ซื้อ (LONG)</span>
           </button>
         </div>
-      </div>
 
-      <!-- Top-Right SMC EA Dashboard Table -->
-      <div class="smc-panel">
-        <table class="smc-table">
-          <tr><th class="hdr-long">Long-Buy</th><th class="hdr-long">Value</th></tr>
-          <tr><td class="hdr-dark">Entry</td><td class="val-green" id="tblLongEntry">-</td></tr>
-          <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblLongTP1">-</td></tr>
-          <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblLongTP2">-</td></tr>
-          <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblLongTP3">-</td></tr>
-          <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblLongSL">-</td></tr>
+        <!-- SMC EA Dashboard Table (Top-Left) -->
+        <div class="smc-panel">
+          <div class="smc-collapse-bar" id="btnToggleTable" title="คลิกเพื่อพับ/กางกล่อง TP">
+            <span>📊 SMC EA TARGETS (TP / SL)</span>
+            <span id="tblCollapseIcon">▾</span>
+          </div>
+          <table class="smc-table" id="smcTableBody">
+            <tr><th class="hdr-long">Long-Buy</th><th class="hdr-long">Value</th></tr>
+            <tr><td class="hdr-dark">Entry</td><td class="val-green" id="tblLongEntry">-</td></tr>
+            <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblLongTP1">-</td></tr>
+            <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblLongTP2">-</td></tr>
+            <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblLongTP3">-</td></tr>
+            <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblLongSL">-</td></tr>
 
-          <tr><th class="hdr-short">Short-Sell</th><th class="hdr-short">Value</th></tr>
-          <tr><td class="hdr-dark">Entry</td><td class="val-red" id="tblShortEntry">-</td></tr>
-          <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblShortTP1">-</td></tr>
-          <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblShortTP2">-</td></tr>
-          <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblShortTP3">-</td></tr>
-          <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblShortSL">-</td></tr>
+            <tr><th class="hdr-short">Short-Sell</th><th class="hdr-short">Value</th></tr>
+            <tr><td class="hdr-dark">Entry</td><td class="val-red" id="tblShortEntry">-</td></tr>
+            <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblShortTP1">-</td></tr>
+            <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblShortTP2">-</td></tr>
+            <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblShortTP3">-</td></tr>
+            <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblShortSL">-</td></tr>
 
-          <tr><td class="status-blue">Status</td><td class="status-up" id="tblTrendStatus">Uptrend</td></tr>
-          <tr><td class="hdr-dark">Pattern</td><td class="pattern-row" id="tblActivePattern">Scanning...</td></tr>
-        </table>
+            <tr><td class="status-blue">Status</td><td class="status-up" id="tblTrendStatus">Uptrend</td></tr>
+            <tr><td class="hdr-dark">Pattern</td><td class="pattern-row" id="tblActivePattern">Scanning...</td></tr>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -328,6 +354,8 @@
   // ==========================================
   // 1. STATE & CONFIGURATION
   // ==========================================
+  const PRICE_AXIS_WIDTH = 82;
+
   const state = {
     symbol: 'PAXGUSDT',
     timeframe: '5m',
@@ -344,13 +372,20 @@
     autoEA: false,
     autoBE: true,
 
-    // Viewport (Zoom & Pan)
+    // Viewport (Horizontal & Vertical Zoom + Pan)
     barWidth: 9,
-    offsetBars: 18, // empty space on right
+    offsetBars: 18,
     panOffset: 0,
-    isDragging: false,
+    priceZoom: 1.0,       // 1.0 = auto fit, >1 = zoom in price, <1 = zoom out price
+    pricePanOffset: 0,    // vertical pan in price units
+    dragMode: null,       // 'pan' | 'priceScale' | null
     dragStartX: 0,
+    dragStartY: 0,
     dragStartPan: 0,
+    dragStartPriceZoom: 1.0,
+    dragStartPricePan: 0,
+    pinchStartDist: 0,
+    pinchStartBarW: 9,
     mouseX: -1,
     mouseY: -1,
 
@@ -392,7 +427,7 @@
   const ctx = canvas.getContext('2d');
 
   // ==========================================
-  // 2. LIVE DATA FETCHER (BINANCE REST + WS) & FALLBACK SIMULATOR
+  // 2. LIVE DATA FETCHER & SIMULATOR
   // ==========================================
   function setFeedStatus(text, isLive) {
     document.getElementById('feedStatus').textContent = text;
@@ -401,20 +436,16 @@
   }
 
   function cleanupStreams() {
-    if (state.ws) {
-      try { state.ws.close(); } catch (_) {}
-      state.ws = null;
-    }
-    if (state.simTimer) {
-      clearInterval(state.simTimer);
-      state.simTimer = null;
-    }
+    if (state.ws) { try { state.ws.close(); } catch (_) {} state.ws = null; }
+    if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
   }
 
   async function loadMarketData() {
     cleanupStreams();
     state.decimals = SYMBOL_DECIMALS[state.symbol] || 2;
     state.panOffset = 0;
+    state.priceZoom = 1.0;
+    state.pricePanOffset = 0;
     state.drawings = [];
     state.lastAutoSignalBar = -1;
 
@@ -422,13 +453,13 @@
       `${state.symbol} · ${state.timeframe.toUpperCase()} · ${state.symbol.startsWith('SIM') ? 'SIMULATOR' : 'BINANCE LIVE'}`;
 
     if (state.symbol === 'SIM_XAUUSD') {
-      startSimulatedFeed(3781.88, 3.2);
+      startSimulatedFeed(3742.50, 3.2);
       return;
     }
 
     setFeedStatus(`กำลังโหลดข้อมูลจริง ${state.symbol}...`, true);
     try {
-      const url = `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=220`;
+      const url = `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=240`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const raw = await res.json();
@@ -440,1214 +471,3 @@
         low: parseFloat(k[3]),
         close: parseFloat(k[4]),
         volume: parseFloat(k[5])
-      }));
-
-      state.isLive = true;
-      runFullAnalysis();
-      updateHUD();
-      connectBinanceWebSocket();
-    } catch (err) {
-      console.warn('Binance REST fallback to simulator:', err);
-      const fallbackBase = state.symbol === 'BTCUSDT' ? 96500 : state.symbol === 'ETHUSDT' ? 3450 : 2750;
-      startSimulatedFeed(fallbackBase, fallbackBase * 0.0012);
-    }
-  }
-
-  function connectBinanceWebSocket() {
-    const stream = `${state.symbol.toLowerCase()}@kline_${state.timeframe}`;
-    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${stream}`);
-    state.ws = ws;
-
-    ws.onopen = () => setFeedStatus(`Live Real-Time (${state.symbol})`, true);
-    ws.onmessage = (evt) => {
-      const msg = JSON.parse(evt.data);
-      if (!msg.k) return;
-      const k = msg.k;
-      const bar = {
-        time: Math.floor(k.t / 1000),
-        open: parseFloat(k.o),
-        high: parseFloat(k.h),
-        low: parseFloat(k.l),
-        close: parseFloat(k.c),
-        volume: parseFloat(k.v)
-      };
-
-      const last = state.candles[state.candles.length - 1];
-      if (last && last.time === bar.time) {
-        state.candles[state.candles.length - 1] = bar;
-      } else {
-        state.candles.push(bar);
-        if (state.candles.length > 300) state.candles.shift();
-      }
-      runFullAnalysis();
-      updateOrdersPnL();
-      updateHUD();
-    };
-    ws.onerror = () => setFeedStatus('การเชื่อมต่อสะดุด (กำลังรีเชื่อมต่อ...)', false);
-  }
-
-  function startSimulatedFeed(basePrice, volatility) {
-    state.isLive = false;
-    setFeedStatus('โหมดจำลอง (Simulated Live Feed)', false);
-    const now = Math.floor(Date.now() / 1000);
-    const stepSec = 300;
-    const arr = [];
-    let p = basePrice - volatility * 15;
-
-    for (let i = 200; i >= 0; i--) {
-      // Create structured waves so SMC & Chart Patterns appear clearly
-      const wave = Math.sin(i * 0.14) * volatility * 4 + Math.cos(i * 0.05) * volatility * 6;
-      const open = p;
-      const delta = (Math.random() - 0.48) * volatility * 1.4 + (basePrice + wave - p) * 0.08;
-      const close = open + delta;
-      const high = Math.max(open, close) + Math.random() * volatility * 0.9;
-      const low = Math.min(open, close) - Math.random() * volatility * 0.9;
-      arr.push({ time: now - i * stepSec, open, high, low, close, volume: 100 + Math.random() * 500 });
-      p = close;
-    }
-    state.candles = arr;
-    runFullAnalysis();
-    updateHUD();
-
-    state.simTimer = setInterval(() => {
-      const last = state.candles[state.candles.length - 1];
-      const tick = (Math.random() - 0.495) * volatility * 0.75;
-      last.close += tick;
-      last.high = Math.max(last.high, last.close);
-      last.low = Math.min(last.low, last.close);
-
-      if (Math.random() < 0.16) {
-        state.candles.push({
-          time: last.time + stepSec,
-          open: last.close,
-          high: last.close,
-          low: last.close,
-          close: last.close,
-          volume: 120
-        });
-        if (state.candles.length > 300) state.candles.shift();
-      }
-      runFullAnalysis();
-      updateOrdersPnL();
-      updateHUD();
-    }, 650);
-  }
-
-  // ==========================================
-  // 3. SMC & CHART PATTERN ENGINE
-  // ==========================================
-  function findSwings(candles, left = 4, right = 4) {
-    const highs = [];
-    const lows = [];
-    for (let i = left; i < candles.length - right; i++) {
-      let isHigh = true;
-      let isLow = true;
-      for (let j = i - left; j <= i + right; j++) {
-        if (j === i) continue;
-        if (candles[j].high >= candles[i].high) isHigh = false;
-        if (candles[j].low <= candles[i].low) isLow = false;
-      }
-      if (isHigh) highs.push({ index: i, price: candles[i].high, time: candles[i].time });
-      if (isLow) lows.push({ index: i, price: candles[i].low, time: candles[i].time });
-    }
-    return { highs, lows };
-  }
-
-  function computeTrendBands(candles, period = 34) {
-    const bands = [];
-    for (let i = 0; i < candles.length; i++) {
-      const start = Math.max(0, i - period + 1);
-      let sum = 0, trSum = 0;
-      for (let j = start; j <= i; j++) {
-        sum += candles[j].close;
-        trSum += (candles[j].high - candles[j].low);
-      }
-      const n = i - start + 1;
-      const mid = sum / n;
-      const atr = trSum / n;
-      bands.push({
-        mid,
-        upper: mid + atr * 2.4,
-        lower: mid - atr * 2.4,
-        innerUp: mid + atr * 0.65,
-        innerDn: mid - atr * 0.65
-      });
-    }
-    return bands;
-  }
-
-  function detectChartPatterns(candles, swings) {
-    const patterns = [];
-    const { highs, lows } = swings;
-    if (highs.length < 2 || lows.length < 2) return patterns;
-
-    const lastIdx = candles.length - 1;
-    const currPrice = candles[lastIdx].close;
-
-    // 1. Check Double Top & Double Bottom on recent swings
-    const h1 = highs[highs.length - 2];
-    const h2 = highs[highs.length - 1];
-    if (h1 && h2 && (h2.index - h1.index) >= 5 && (lastIdx - h2.index) <= 28) {
-      const diffPct = Math.abs(h1.price - h2.price) / h1.price;
-      const midLow = Math.min(...candles.slice(h1.index, h2.index + 1).map(c => c.low));
-      if (diffPct < 0.0045 && (h1.price - midLow) > 0) {
-        const height = Math.max(h1.price, h2.price) - midLow;
-        patterns.push({
-          name: 'Double Top',
-          bias: 'BEARISH',
-          p1: h1, p2: h2,
-          neckline: midLow,
-          entry: midLow,
-          stop: Math.max(h1.price, h2.price) + height * 0.15,
-          target: midLow - height,
-          startIdx: Math.max(0, h1.index - 4),
-          endIdx: Math.min(lastIdx, h2.index + 8)
-        });
-      }
-    }
-
-    const l1 = lows[lows.length - 2];
-    const l2 = lows[lows.length - 1];
-    if (l1 && l2 && (l2.index - l1.index) >= 5 && (lastIdx - l2.index) <= 28) {
-      const diffPct = Math.abs(l1.price - l2.price) / l1.price;
-      const midHigh = Math.max(...candles.slice(l1.index, l2.index + 1).map(c => c.high));
-      if (diffPct < 0.0045 && (midHigh - l1.price) > 0) {
-        const height = midHigh - Math.min(l1.price, l2.price);
-        patterns.push({
-          name: 'Double Bottom',
-          bias: 'BULLISH',
-          p1: l1, p2: l2,
-          neckline: midHigh,
-          entry: midHigh,
-          stop: Math.min(l1.price, l2.price) - height * 0.15,
-          target: midHigh + height,
-          startIdx: Math.max(0, l1.index - 4),
-          endIdx: Math.min(lastIdx, l2.index + 8)
-        });
-      }
-    }
-
-    // 2. Check Head and Shoulders / Inverse Head & Shoulders (3 swings)
-    if (highs.length >= 3) {
-      const sL = highs[highs.length - 3];
-      const head = highs[highs.length - 2];
-      const sR = highs[highs.length - 1];
-      if ((lastIdx - sR.index) <= 25 && head.price > sL.price && head.price > sR.price) {
-        const shoulderDiff = Math.abs(sL.price - sR.price) / head.price;
-        if (shoulderDiff < 0.007) {
-          const neck = Math.min(...candles.slice(sL.index, sR.index + 1).map(c => c.low));
-          const h = head.price - neck;
-          patterns.push({
-            name: 'Head & Shoulders',
-            bias: 'BEARISH',
-            points: [sL, head, sR],
-            neckline: neck,
-            entry: neck,
-            stop: sR.price + h * 0.15,
-            target: neck - h,
-            startIdx: Math.max(0, sL.index - 4),
-            endIdx: Math.min(lastIdx, sR.index + 8)
-          });
-        }
-      }
-    }
-
-    if (lows.length >= 3) {
-      const sL = lows[lows.length - 3];
-      const head = lows[lows.length - 2];
-      const sR = lows[lows.length - 1];
-      if ((lastIdx - sR.index) <= 25 && head.price < sL.price && head.price < sR.price) {
-        const shoulderDiff = Math.abs(sL.price - sR.price) / head.price;
-        if (shoulderDiff < 0.007) {
-          const neck = Math.max(...candles.slice(sL.index, sR.index + 1).map(c => c.high));
-          const h = neck - head.price;
-          patterns.push({
-            name: 'Inverse H&S',
-            bias: 'BULLISH',
-            points: [sL, head, sR],
-            neckline: neck,
-            entry: neck,
-            stop: sR.price - h * 0.15,
-            target: neck + h,
-            startIdx: Math.max(0, sL.index - 4),
-            endIdx: Math.min(lastIdx, sR.index + 8)
-          });
-        }
-      }
-    }
-
-    // 3. Wedge / Pennant / Rectangle using linear regression on recent highs & lows
-    if (h1 && h2 && l1 && l2 && (lastIdx - Math.min(h2.index, l2.index)) <= 24) {
-      const topSlope = (h2.price - h1.price) / Math.max(1, h2.index - h1.index);
-      const botSlope = (l2.price - l1.price) / Math.max(1, l2.index - l1.index);
-      const startIdx = Math.min(h1.index, l1.index);
-      const endIdx = Math.min(lastIdx, Math.max(h2.index, l2.index) + 6);
-
-      const topStart = h1.price;
-      const topEnd = h1.price + topSlope * (endIdx - h1.index);
-      const botStart = l1.price;
-      const botEnd = l1.price + botSlope * (endIdx - l1.index);
-
-      const startSpread = topStart - botStart;
-      const endSpread = topEnd - botEnd;
-
-      if (startSpread > 0 && endSpread > 0) {
-        // Falling Wedge: both slopes negative & converging
-        if (topSlope < 0 && botSlope < 0 && endSpread < startSpread * 0.88) {
-          patterns.push({
-            name: 'Falling Wedge',
-            bias: 'BULLISH',
-            wedge: { startIdx, endIdx, topStart, topEnd, botStart, botEnd },
-            entry: topEnd,
-            stop: botEnd - startSpread * 0.15,
-            target: topEnd + startSpread,
-            startIdx, endIdx
-          });
-        }
-        // Rising Wedge: both slopes positive & converging
-        else if (topSlope > 0 && botSlope > 0 && endSpread < startSpread * 0.88) {
-          patterns.push({
-            name: 'Rising Wedge',
-            bias: 'BEARISH',
-            wedge: { startIdx, endIdx, topStart, topEnd, botStart, botEnd },
-            entry: botEnd,
-            stop: topEnd + startSpread * 0.15,
-            target: botEnd - startSpread,
-            startIdx, endIdx
-          });
-        }
-        // Symmetrical Pennant
-        else if (topSlope < 0 && botSlope > 0 && endSpread < startSpread * 0.78) {
-          const isBull = currPrice >= (topEnd + botEnd) / 2;
-          patterns.push({
-            name: isBull ? 'Bullish Pennant' : 'Bearish Pennant',
-            bias: isBull ? 'BULLISH' : 'BEARISH',
-            wedge: { startIdx, endIdx, topStart, topEnd, botStart, botEnd },
-            entry: isBull ? topEnd : botEnd,
-            stop: isBull ? botEnd : topEnd,
-            target: isBull ? topEnd + startSpread : botEnd - startSpread,
-            startIdx, endIdx
-          });
-        }
-        // Rectangle Consolidation
-        else if (Math.abs(endSpread - startSpread) / startSpread < 0.18) {
-          const isBull = currPrice >= (topEnd + botEnd) / 2;
-          patterns.push({
-            name: isBull ? 'Bullish Rectangle' : 'Bearish Rectangle',
-            bias: isBull ? 'BULLISH' : 'BEARISH',
-            wedge: { startIdx, endIdx, topStart: Math.max(h1.price, h2.price), topEnd: Math.max(h1.price, h2.price), botStart: Math.min(l1.price, l2.price), botEnd: Math.min(l1.price, l2.price) },
-            entry: isBull ? Math.max(h1.price, h2.price) : Math.min(l1.price, l2.price),
-            stop: isBull ? Math.min(l1.price, l2.price) : Math.max(h1.price, h2.price),
-            target: isBull ? Math.max(h1.price, h2.price) + startSpread : Math.min(l1.price, l2.price) - startSpread,
-            startIdx, endIdx
-          });
-        }
-      }
-    }
-
-    return patterns.slice(-2); // keep most relevant recent patterns
-  }
-
-  function runFullAnalysis() {
-    const candles = state.candles;
-    if (candles.length < 25) return;
-
-    const swings = findSwings(candles, 4, 4);
-    const bands = computeTrendBands(candles, 32);
-    const structures = [];
-    const zones = [];
-    const signals = [];
-
-    let trend = 'Uptrend';
-    let lastHigh = null;
-    let lastLow = null;
-
-    // Build Major/Minor BoS, CHoCH, Supply/Demand POI & Buy/Sell Signals
-    for (let i = 10; i < candles.length; i++) {
-      const c = candles[i];
-      const sh = swings.highs.find(h => h.index === i - 4);
-      const sl = swings.lows.find(l => l.index === i - 4);
-      if (sh) lastHigh = sh;
-      if (sl) lastLow = sl;
-
-      if (lastHigh && c.close > lastHigh.price && !lastHigh.broken) {
-        lastHigh.broken = true;
-        const isChoch = trend === 'Downtrend';
-        structures.push({
-          type: isChoch ? 'Major CHoCH' : (i - lastHigh.index > 10 ? 'Major BoS' : 'Minor BoS'),
-          fromIdx: lastHigh.index,
-          toIdx: i,
-          price: lastHigh.price,
-          bullish: true
-        });
-        trend = 'Uptrend';
-
-        // Demand POI Zone at origin low
-        const originLow = Math.min(...candles.slice(Math.max(0, lastHigh.index - 3), i).map(x => x.low));
-        const originHigh = originLow + (c.high - c.low) * 0.9;
-        zones.push({ type: 'DEMAND / POI', startIdx: Math.max(0, lastHigh.index - 2), top: originHigh, bottom: originLow, bull: true });
-        signals.push({ index: i, type: 'BUY', price: c.low });
-      }
-
-      if (lastLow && c.close < lastLow.price && !lastLow.broken) {
-        lastLow.broken = true;
-        const isChoch = trend === 'Uptrend';
-        structures.push({
-          type: isChoch ? 'Major CHoCH' : (i - lastLow.index > 10 ? 'Major BoS' : 'Minor BoS'),
-          fromIdx: lastLow.index,
-          toIdx: i,
-          price: lastLow.price,
-          bullish: false
-        });
-        trend = 'Downtrend';
-
-        // Supply POI Zone at origin high
-        const originHigh = Math.max(...candles.slice(Math.max(0, lastLow.index - 3), i).map(x => x.high));
-        const originLow = originHigh - (c.high - c.low) * 0.9;
-        zones.push({ type: 'SUPPLY / POI', startIdx: Math.max(0, lastLow.index - 2), top: originHigh, bottom: originLow, bull: false });
-        signals.push({ index: i, type: 'SELL', price: c.high });
-      }
-    }
-
-    // Mark Top ▼ on major swing highs
-    swings.highs.slice(-5).forEach(h => {
-      signals.push({ index: h.index, type: 'TOP', price: h.price });
-    });
-
-    const patterns = detectChartPatterns(candles, swings);
-    state.detectedPatterns = patterns;
-
-    // Calculate Entry / TP1 / TP2 / TP3 / SL Table Values
-    const lastBar = candles[candles.length - 1];
-    const recentATR = bands[bands.length - 1].upper - bands[bands.length - 1].mid;
-    const step = Math.max(recentATR * 0.55, lastBar.close * 0.0015);
-
-    const recentDemand = [...zones].reverse().find(z => z.bull);
-    const recentSupply = [...zones].reverse().find(z => !z.bull);
-
-    const longEntry = lastBar.close;
-    const longSL = recentDemand ? Math.min(recentDemand.bottom - step * 0.3, longEntry - step * 1.2) : longEntry - step * 1.4;
-    const longRisk = Math.max(step * 0.5, longEntry - longSL);
-
-    const shortEntry = lastBar.close;
-    const shortSL = recentSupply ? Math.max(recentSupply.top + step * 0.3, shortEntry + step * 1.2) : shortEntry + step * 1.4;
-    const shortRisk = Math.max(step * 0.5, shortSL - shortEntry);
-
-    state.smc = {
-      trend,
-      structures: structures.slice(-10),
-      zones: zones.slice(-4),
-      signals: signals.slice(-14),
-      bands,
-      longSetup: {
-        entry: longEntry,
-        tp1: longEntry + longRisk * 1.2,
-        tp2: longEntry + longRisk * 2.2,
-        tp3: longEntry + longRisk * 3.5,
-        sl: longSL
-      },
-      shortSetup: {
-        entry: shortEntry,
-        tp1: shortEntry - shortRisk * 1.2,
-        tp2: shortEntry - shortRisk * 2.2,
-        tp3: shortEntry - shortRisk * 3.5,
-        sl: shortSL
-      }
-    };
-
-    updateDashboardTable();
-    checkAutoEA();
-  }
-
-  // ==========================================
-  // 4. DASHBOARD, RISK & ORDER MANAGEMENT
-  // ==========================================
-  function fmt(num) {
-    if (num == null || isNaN(num)) return '-';
-    return Number(num).toLocaleString('en-US', {
-      minimumFractionDigits: state.decimals,
-      maximumFractionDigits: state.decimals
-    });
-  }
-
-  function updateDashboardTable() {
-    const { longSetup, shortSetup, trend } = state.smc;
-    if (!longSetup || !shortSetup) return;
-
-    document.getElementById('tblLongEntry').textContent = fmt(longSetup.entry);
-    document.getElementById('tblLongTP1').textContent = fmt(longSetup.tp1);
-    document.getElementById('tblLongTP2').textContent = fmt(longSetup.tp2);
-    document.getElementById('tblLongTP3').textContent = fmt(longSetup.tp3);
-    document.getElementById('tblLongSL').textContent = fmt(longSetup.sl);
-
-    document.getElementById('tblShortEntry').textContent = fmt(shortSetup.entry);
-    document.getElementById('tblShortTP1').textContent = fmt(shortSetup.tp1);
-    document.getElementById('tblShortTP2').textContent = fmt(shortSetup.tp2);
-    document.getElementById('tblShortTP3').textContent = fmt(shortSetup.tp3);
-    document.getElementById('tblShortSL').textContent = fmt(shortSetup.sl);
-
-    const trendEl = document.getElementById('tblTrendStatus');
-    trendEl.textContent = trend;
-    trendEl.className = trend === 'Uptrend' ? 'status-up' : 'status-dn';
-
-    const patEl = document.getElementById('tblActivePattern');
-    if (state.detectedPatterns.length > 0) {
-      const p = state.detectedPatterns[state.detectedPatterns.length - 1];
-      patEl.textContent = `${p.name} (${p.bias === 'BULLISH' ? '▲' : '▼'})`;
-      patEl.style.color = p.bias === 'BULLISH' ? '#00e676' : '#ff5252';
-    } else {
-      patEl.textContent = 'Scanning Structure...';
-      patEl.style.color = '#ffd54f';
-    }
-
-    // Calculate dynamic Lot size based on Risk %
-    const riskPct = parseFloat(document.getElementById('riskPctInput').value) || 1.0;
-    const riskMoney = state.balance * (riskPct / 100);
-    const slDist = Math.abs(longSetup.entry - longSetup.sl) || 1;
-    const lot = Math.max(0.01, +(riskMoney / (slDist * 10)).toFixed(2));
-    document.getElementById('calcLotTxt').textContent = lot.toFixed(2);
-  }
-
-  function updateHUD() {
-    const last = state.candles[state.candles.length - 1];
-    if (!last) return;
-    const isUp = last.close >= last.open;
-    const cls = isUp ? 'up-txt' : 'dn-txt';
-
-    ['hudO', 'hudH', 'hudL', 'hudC'].forEach(id => document.getElementById(id).className = cls);
-    document.getElementById('hudO').textContent = fmt(last.open);
-    document.getElementById('hudH').textContent = fmt(last.high);
-    document.getElementById('hudL').textContent = fmt(last.low);
-    document.getElementById('hudC').textContent = fmt(last.close);
-
-    const spread = Math.max(Math.pow(10, -state.decimals) * 5, last.close * 0.00012);
-    document.getElementById('sellPriceTxt').textContent = fmt(last.close);
-    document.getElementById('buyPriceTxt').textContent = fmt(last.close + spread);
-    document.getElementById('spreadTxt').textContent = spread.toFixed(state.decimals);
-  }
-
-  function openOrder(side, reason = 'Manual SMC') {
-    const last = state.candles[state.candles.length - 1];
-    if (!last) return;
-    const setup = side === 'BUY' ? state.smc.longSetup : state.smc.shortSetup;
-    const lot = parseFloat(document.getElementById('calcLotTxt').textContent) || 0.1;
-
-    state.orders.push({
-      id: state.orderSeq++,
-      symbol: state.symbol,
-      side,
-      reason,
-      lot,
-      entry: last.close,
-      sl: setup.sl,
-      tp1: setup.tp1,
-      tp2: setup.tp2,
-      beMoved: false,
-      pnl: 0
-    });
-    renderOrdersTable();
-  }
-
-  function closeOrder(id) {
-    const idx = state.orders.findIndex(o => o.id === id);
-    if (idx === -1) return;
-    state.balance += state.orders[idx].pnl;
-    state.orders.splice(idx, 1);
-    updateOrdersPnL();
-    renderOrdersTable();
-  }
-
-  function checkAutoEA() {
-    if (!state.autoEA || state.orders.length >= 2) return;
-    const lastIdx = state.candles.length - 1;
-    if (state.lastAutoSignalBar === lastIdx) return;
-
-    const latestSig = state.smc.signals.find(s => s.index === lastIdx && (s.type === 'BUY' || s.type === 'SELL'));
-    const latestPat = state.detectedPatterns[state.detectedPatterns.length - 1];
-
-    if (latestSig) {
-      state.lastAutoSignalBar = lastIdx;
-      const reason = latestPat ? `SMC + ${latestPat.name}` : `SMC ${latestSig.type}`;
-      openOrder(latestSig.type, reason);
-    }
-  }
-
-  function updateOrdersPnL() {
-    const last = state.candles[state.candles.length - 1];
-    if (!last) return;
-    let floating = 0;
-
-    for (let i = state.orders.length - 1; i >= 0; i--) {
-      const o = state.orders[i];
-      if (o.symbol !== state.symbol) continue;
-      const diff = o.side === 'BUY' ? (last.close - o.entry) : (o.entry - last.close);
-      o.pnl = diff * o.lot * 10;
-      floating += o.pnl;
-
-      // Auto Breakeven at TP1
-      if (state.autoBE && !o.beMoved) {
-        if ((o.side === 'BUY' && last.close >= o.tp1) || (o.side === 'SELL' && last.close <= o.tp1)) {
-          o.sl = o.entry;
-          o.beMoved = true;
-        }
-      }
-
-      // Check SL or TP2 hit
-      const hitSL = o.side === 'BUY' ? last.low <= o.sl : last.high >= o.sl;
-      const hitTP = o.side === 'BUY' ? last.high >= o.tp2 : last.low <= o.tp2;
-      if (hitSL || hitTP) {
-        state.balance += o.pnl;
-        state.orders.splice(i, 1);
-      }
-    }
-
-    document.getElementById('balTxt').textContent = `$${state.balance.toFixed(2)}`;
-    const eq = state.balance + floating;
-    const eqEl = document.getElementById('eqTxt');
-    eqEl.textContent = `$${eq.toFixed(2)}`;
-    eqEl.style.color = eq >= state.balance ? '#00e676' : '#ff5252';
-
-    const pnlEl = document.getElementById('pnlTxt');
-    pnlEl.textContent = `${floating >= 0 ? '+' : ''}$${floating.toFixed(2)}`;
-    pnlEl.style.color = floating >= 0 ? '#00e676' : '#ff5252';
-
-    renderOrdersTable();
-  }
-
-  function renderOrdersTable() {
-    const tbody = document.getElementById('ordersBody');
-    const last = state.candles[state.candles.length - 1];
-    if (state.orders.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="11" style="color:#787b86; text-align:center;">ยังไม่มีออเดอร์เปิดอยู่ — กดปุ่ม ซื้อ/ขาย ด้านบน หรือเปิดโหมด Auto EA</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = state.orders.map(o => `
-      <tr>
-        <td>#${o.id}</td>
-        <td>${o.symbol}</td>
-        <td style="color:${o.side === 'BUY' ? '#00e676' : '#ff5252'}; font-weight:700;">${o.side}</td>
-        <td style="color:#ffd54f;">${o.reason}${o.beMoved ? ' [BE]' : ''}</td>
-        <td>${o.lot.toFixed(2)}</td>
-        <td>${fmt(o.entry)}</td>
-        <td>${last ? fmt(last.close) : '-'}</td>
-        <td style="color:#ff5252;">${fmt(o.sl)}</td>
-        <td style="color:#00e676;">${fmt(o.tp1)} / ${fmt(o.tp2)}</td>
-        <td style="color:${o.pnl >= 0 ? '#00e676' : '#ff5252'}; font-weight:700;">${o.pnl >= 0 ? '+' : ''}${o.pnl.toFixed(2)}</td>
-        <td><button class="close-ord-btn" onclick="window.__closeOrd(${o.id})">ปิดไม้</button></td>
-      </tr>
-    `).join('');
-  }
-  window.__closeOrd = closeOrder;
-
-  // ==========================================
-  // 5. CHART RENDERING ENGINE (CANVAS)
-  // ==========================================
-  function resizeCanvas() {
-    const rect = document.getElementById('chartContainer').getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function getVisibleRange(width) {
-    const rightMarginPx = 68;
-    const chartW = Math.max(100, width - rightMarginPx);
-    const visibleCount = Math.floor(chartW / state.barWidth);
-    const total = state.candles.length;
-    const endIdx = Math.min(total - 1, Math.max(10, total - 1 - Math.floor(state.panOffset)));
-    const startIdx = Math.max(0, endIdx - visibleCount + state.offsetBars);
-    return { startIdx, endIdx, chartW, rightMarginPx };
-  }
-
-  function indexToX(idx, startIdx) {
-    return (idx - startIdx) * state.barWidth + state.barWidth * 0.5;
-  }
-
-  function xToIndex(x, startIdx) {
-    return Math.round((x - state.barWidth * 0.5) / state.barWidth + startIdx);
-  }
-
-  function drawChart() {
-    const rect = document.getElementById('chartContainer').getBoundingClientRect();
-    const W = rect.width;
-    const H = rect.height;
-    const bottomAxisH = 26;
-    const chartH = H - bottomAxisH;
-
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#131722';
-    ctx.fillRect(0, 0, W, H);
-
-    if (state.candles.length === 0) {
-      requestAnimationFrame(drawChart);
-      return;
-    }
-
-    const { startIdx, endIdx, chartW } = getVisibleRange(W);
-
-    // Find Price Min/Max in visible window
-    let minP = Infinity, maxP = -Infinity;
-    for (let i = startIdx; i <= endIdx; i++) {
-      const c = state.candles[i];
-      if (!c) continue;
-      if (c.low < minP) minP = c.low;
-      if (c.high > maxP) maxP = c.high;
-      if (state.showBands && state.smc.bands[i]) {
-        minP = Math.min(minP, state.smc.bands[i].lower);
-        maxP = Math.max(maxP, state.smc.bands[i].upper);
-      }
-    }
-    const pad = (maxP - minP) * 0.12 || 1;
-    minP -= pad;
-    maxP += pad;
-
-    const priceToY = (p) => chartH - ((p - minP) / (maxP - minP)) * chartH;
-    const yToPrice = (y) => minP + ((chartH - y) / chartH) * (maxP - minP);
-
-    // 1. Grid Lines
-    ctx.strokeStyle = 'rgba(42, 46, 57, 0.55)';
-    ctx.lineWidth = 1;
-    const priceSteps = 7;
-    for (let s = 0; s <= priceSteps; s++) {
-      const y = (chartH / priceSteps) * s;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
-    }
-
-    // Watermark Symbol
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
-    ctx.font = 'bold 46px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${state.symbol}, ${state.timeframe.toUpperCase()}`, chartW * 0.45, chartH * 0.48);
-    ctx.restore();
-
-    // 2. Trend Channel Bands (Curved ribbon like screenshot)
-    if (state.showBands && state.smc.bands.length === state.candles.length) {
-      ctx.save();
-      // Shaded inner trend ribbon
-      ctx.beginPath();
-      for (let i = startIdx; i <= endIdx; i++) {
-        const x = indexToX(i, startIdx);
-        const y = priceToY(state.smc.bands[i].innerUp);
-        if (i === startIdx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      for (let i = endIdx; i >= startIdx; i--) {
-        const x = indexToX(i, startIdx);
-        const y = priceToY(state.smc.bands[i].innerDn);
-        ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = state.smc.trend === 'Uptrend' ? 'rgba(8, 153, 129, 0.16)' : 'rgba(242, 54, 69, 0.14)';
-      ctx.fill();
-
-      // Outer white/gray channel lines
-      ['upper', 'lower'].forEach(key => {
-        ctx.beginPath();
-        for (let i = startIdx; i <= endIdx; i++) {
-          const x = indexToX(i, startIdx);
-          const y = priceToY(state.smc.bands[i][key]);
-          if (i === startIdx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = 'rgba(209, 212, 220, 0.42)';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
-
-    // 3. SMC Zones (SUPPLY / DEMAND / POI) & BoS / CHoCH Lines
-    if (state.showSMC) {
-      // Supply & Demand Zones
-      state.smc.zones.forEach(z => {
-        if (z.startIdx > endIdx) return;
-        const x1 = Math.max(0, indexToX(z.startIdx, startIdx));
-        const y1 = priceToY(z.top);
-        const y2 = priceToY(z.bottom);
-        const h = Math.max(6, y2 - y1);
-
-        ctx.fillStyle = z.bull ? 'rgba(8, 153, 129, 0.22)' : 'rgba(242, 54, 69, 0.22)';
-        ctx.fillRect(x1, y1, chartW - x1, h);
-        ctx.strokeStyle = z.bull ? 'rgba(0, 230, 118, 0.65)' : 'rgba(255, 82, 82, 0.65)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x1, y1, chartW - x1, h);
-
-        ctx.fillStyle = z.bull ? '#00e676' : '#ff5252';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(z.type, chartW - 85, y1 + h / 2 + 3);
-      });
-
-      // BoS & CHoCH Lines
-      state.smc.structures.forEach(st => {
-        if (st.toIdx < startIdx || st.fromIdx > endIdx) return;
-        const x1 = Math.max(0, indexToX(st.fromIdx, startIdx));
-        const x2 = Math.min(chartW, indexToX(st.toIdx, startIdx));
-        const y = priceToY(st.price);
-
-        ctx.save();
-        ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = st.bullish ? '#29b6f6' : '#ef5350';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = '#e0e3eb';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(st.type, (x1 + x2) / 2 - 22, y - 4);
-      });
-    }
-
-    // 4. Chart Patterns Overlay (Falling/Rising Wedge, Double Top/Bottom, H&S, Pennant, Rectangle)
-    if (state.showPatterns) {
-      state.detectedPatterns.forEach(pat => {
-        if (pat.endIdx < startIdx || pat.startIdx > endIdx) return;
-        const color = pat.bias === 'BULLISH' ? '#00e676' : '#ff5252';
-        ctx.save();
-
-        if (pat.wedge) {
-          const x1 = indexToX(pat.wedge.startIdx, startIdx);
-          const x2 = indexToX(pat.wedge.endIdx, startIdx);
-          const yTop1 = priceToY(pat.wedge.topStart);
-          const yTop2 = priceToY(pat.wedge.topEnd);
-          const yBot1 = priceToY(pat.wedge.botStart);
-          const yBot2 = priceToY(pat.wedge.botEnd);
-
-          // Shaded pattern polygon
-          ctx.beginPath();
-          ctx.moveTo(x1, yTop1); ctx.lineTo(x2, yTop2);
-          ctx.lineTo(x2, yBot2); ctx.lineTo(x1, yBot1);
-          ctx.closePath();
-          ctx.fillStyle = pat.bias === 'BULLISH' ? 'rgba(0, 230, 118, 0.12)' : 'rgba(255, 82, 82, 0.12)';
-          ctx.fill();
-
-          // Upper & lower converging trendlines
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(x1, yTop1); ctx.lineTo(x2, yTop2); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x1, yBot1); ctx.lineTo(x2, yBot2); ctx.stroke();
-        }
-
-        if (pat.p1 && pat.p2) {
-          const x1 = indexToX(pat.p1.index, startIdx);
-          const y1 = priceToY(pat.p1.price);
-          const x2 = indexToX(pat.p2.index, startIdx);
-          const y2 = priceToY(pat.p2.price);
-          const yNeck = priceToY(pat.neckline);
-
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo((x1 + x2) / 2, yNeck); ctx.lineTo(x2, y2); ctx.stroke();
-
-          // Neckline
-          ctx.setLineDash([5, 3]);
-          ctx.strokeStyle = '#ffd54f';
-          ctx.beginPath(); ctx.moveTo(x1 - 15, yNeck); ctx.lineTo(x2 + 35, yNeck); ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        if (pat.points) {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          pat.points.forEach((pt, idx) => {
-            const px = indexToX(pt.index, startIdx);
-            const py = priceToY(pt.price);
-            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          });
-          ctx.stroke();
-
-          const yNeck = priceToY(pat.neckline);
-          const xFirst = indexToX(pat.points[0].index, startIdx);
-          const xLast = indexToX(pat.points[pat.points.length - 1].index, startIdx);
-          ctx.setLineDash([5, 3]);
-          ctx.strokeStyle = '#ffd54f';
-          ctx.beginPath(); ctx.moveTo(xFirst - 15, yNeck); ctx.lineTo(xLast + 35, yNeck); ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        // Draw Entry / Stop / Target Levels for Pattern (matching reference diagram)
-        const xEnd = Math.min(chartW - 95, indexToX(pat.endIdx, startIdx));
-        const levels = [
-          { label: `${pat.name} Target`, val: pat.target, col: '#00e676' },
-          { label: `Entry`, val: pat.entry, col: '#ffd54f' },
-          { label: `Stop`, val: pat.stop, col: '#ff5252' }
-        ];
-        levels.forEach(lv => {
-          const ly = priceToY(lv.val);
-          if (ly > 10 && ly < chartH - 10) {
-            ctx.strokeStyle = lv.col;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(xEnd, ly); ctx.lineTo(xEnd + 36, ly); ctx.stroke();
-            ctx.fillStyle = lv.col;
-            ctx.font = 'bold 10px sans-serif';
-            ctx.fillText(`${lv.label}: ${fmt(lv.val)}`, xEnd + 40, ly + 3);
-          }
-        });
-
-        ctx.restore();
-      });
-    }
-
-    // 5. Candlesticks
-    const candleW = Math.max(2, state.barWidth * 0.68);
-    for (let i = startIdx; i <= endIdx; i++) {
-      const c = state.candles[i];
-      if (!c) continue;
-      const x = indexToX(i, startIdx);
-      const isUp = c.close >= c.open;
-      const col = isUp ? '#089981' : '#f23645';
-
-      const yHigh = priceToY(c.high);
-      const yLow = priceToY(c.low);
-      const yOpen = priceToY(c.open);
-      const yClose = priceToY(c.close);
-
-      // Wick
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, yHigh); ctx.lineTo(x, yLow); ctx.stroke();
-
-      // Body
-      const bodyTop = Math.min(yOpen, yClose);
-      const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
-      ctx.fillStyle = col;
-      ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
-    }
-
-    // 6. SMC Signal Badges (BUY / SELL / Top ▼)
-    if (state.showSMC) {
-      state.smc.signals.forEach(sig => {
-        if (sig.index < startIdx || sig.index > endIdx) return;
-        const x = indexToX(sig.index, startIdx);
-        const y = priceToY(sig.price);
-
-        if (sig.type === 'BUY') {
-          drawBadge(x, y + 18, 'BUY', '#1b7a43', '#fff', 'up');
-        } else if (sig.type === 'SELL') {
-          drawBadge(x, y - 22, 'SELL', '#d32f2f', '#fff', 'down');
-        } else if (sig.type === 'TOP') {
-          drawBadge(x, y - 16, 'Top ▼', '#8d6e1f', '#fff', 'none');
-        }
-      });
-    }
-
-    // 7. Active Orders Lines (Entry / SL / TP)
-    state.orders.forEach(o => {
-      if (o.symbol !== state.symbol) return;
-      [
-        { p: o.entry, txt: `${o.side} #${o.id}`, col: '#2962ff' },
-        { p: o.sl, txt: `SL #${o.id}`, col: '#f23645' },
-        { p: o.tp2, txt: `TP #${o.id}`, col: '#089981' }
-      ].forEach(line => {
-        const ly = priceToY(line.p);
-        if (ly >= 0 && ly <= chartH) {
-          ctx.save();
-          ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = line.col;
-          ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(chartW, ly); ctx.stroke();
-          ctx.fillStyle = line.col;
-          ctx.fillRect(4, ly - 9, 58, 15);
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText(line.txt, 8, ly + 2);
-          ctx.restore();
-        }
-      });
-    });
-
-    // 8. User Manual Drawings
-    const allDrawings = state.tempDrawing ? [...state.drawings, state.tempDrawing] : state.drawings;
-    allDrawings.forEach(d => {
-      const x1 = indexToX(d.i1, startIdx);
-      const y1 = priceToY(d.p1);
-      const x2 = indexToX(d.i2, startIdx);
-      const y2 = priceToY(d.p2);
-
-      ctx.save();
-      ctx.strokeStyle = '#29b6f6';
-      ctx.lineWidth = 1.6;
-      if (d.type === 'trendline') {
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      } else if (d.type === 'hline') {
-        ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(chartW, y1); ctx.stroke();
-      } else if (d.type === 'rect') {
-        ctx.fillStyle = 'rgba(41, 182, 246, 0.16)';
-        ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-        ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-      } else if (d.type === 'fib') {
-        [0, 0.382, 0.5, 0.618, 1].forEach(lvl => {
-          const fy = y1 + (y2 - y1) * lvl;
-          ctx.beginPath(); ctx.moveTo(Math.min(x1, x2), fy); ctx.lineTo(Math.max(x1, x2), fy); ctx.stroke();
-          ctx.fillStyle = '#29b6f6';
-          ctx.font = '10px sans-serif';
-          ctx.fillText(`${(lvl * 100).toFixed(1)}%`, Math.max(x1, x2) + 4, fy + 3);
-        });
-      } else if (d.type === 'measure') {
-        const pct = (((d.p2 - d.p1) / d.p1) * 100).toFixed(2);
-        ctx.fillStyle = 'rgba(41, 98, 255, 0.25)';
-        ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(`${pct}% (${fmt(d.p2 - d.p1)})`, (x1 + x2) / 2 - 25, (y1 + y2) / 2);
-      }
-      ctx.restore();
-    });
-
-    // 9. Right Price Axis & Current Live Price Tag
-    ctx.fillStyle = '#131722';
-    ctx.fillRect(chartW, 0, W - chartW, H);
-    ctx.strokeStyle = '#2a2e39';
-    ctx.beginPath(); ctx.moveTo(chartW, 0); ctx.lineTo(chartW, H); ctx.stroke();
-
-    ctx.fillStyle = '#787b86';
-    ctx.font = '11px monospace';
-    for (let s = 0; s <= priceSteps; s++) {
-      const y = (chartH / priceSteps) * s;
-      const pVal = yToPrice(y);
-      if (y > 12 && y < chartH - 8) ctx.fillText(fmt(pVal), chartW + 6, y + 4);
-    }
-
-    const lastBar = state.candles[state.candles.length - 1];
-    if (lastBar) {
-      const lastY = priceToY(lastBar.close);
-      const isUp = lastBar.close >= lastBar.open;
-      const badgeCol = isUp ? '#089981' : '#f23645';
-
-      // Dotted horizontal price line
-      ctx.save();
-      ctx.setLineDash([2, 2]);
-      ctx.strokeStyle = badgeCol;
-      ctx.beginPath(); ctx.moveTo(0, lastY); ctx.lineTo(chartW, lastY); ctx.stroke();
-      ctx.restore();
-
-      // Current price box on right axis
-      ctx.fillStyle = badgeCol;
-      ctx.fillRect(chartW, lastY - 10, W - chartW, 20);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 11px monospace';
-      ctx.fillText(fmt(lastBar.close), chartW + 5, lastY + 4);
-    }
-
-    // 10. Bottom Time Axis
-    ctx.fillStyle = '#131722';
-    ctx.fillRect(0, chartH, W, bottomAxisH);
-    ctx.strokeStyle = '#2a2e39';
-    ctx.beginPath(); ctx.moveTo(0, chartH); ctx.lineTo(W, chartH); ctx.stroke();
-
-    ctx.fillStyle = '#787b86';
-    ctx.font = '11px sans-serif';
-    const timeStep = Math.max(1, Math.floor(85 / state.barWidth));
-    for (let i = startIdx; i <= endIdx; i += timeStep) {
-      const c = state.candles[i];
-      if (!c) continue;
-      const x = indexToX(i, startIdx);
-      const dt = new Date(c.time * 1000);
-      const label = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-      ctx.fillText(label, x - 14, chartH + 17);
-    }
-
-    // 11. Crosshair on Mouse Hover
-    if (state.mouseX > 0 && state.mouseX < chartW && state.mouseY > 0 && state.mouseY < chartH) {
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(209, 212, 220, 0.45)';
-      ctx.beginPath(); ctx.moveTo(state.mouseX, 0); ctx.lineTo(state.mouseX, chartH); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, state.mouseY); ctx.lineTo(chartW, state.mouseY); ctx.stroke();
-      ctx.restore();
-
-      const hoverPrice = yToPrice(state.mouseY);
-      ctx.fillStyle = '#363a45';
-      ctx.fillRect(chartW, state.mouseY - 10, W - chartW, 20);
-      ctx.fillStyle = '#fff';
-      ctx.font = '11px monospace';
-      ctx.fillText(fmt(hoverPrice), chartW + 5, state.mouseY + 4);
-    }
-
-    requestAnimationFrame(drawChart);
-  }
-
-  function drawBadge(x, y, text, bg, fg, pointerDir) {
-    ctx.save();
-    ctx.font = 'bold 10px sans-serif';
-    const w = ctx.measureText(text).width + 12;
-    const h = 18;
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - h / 2, w, h, 3);
-    ctx.fill();
-
-    if (pointerDir === 'up') {
-      ctx.beginPath(); ctx.moveTo(x - 4, y - h / 2); ctx.lineTo(x + 4, y - h / 2); ctx.lineTo(x, y - h / 2 - 5); ctx.fill();
-    } else if (pointerDir === 'down') {
-      ctx.beginPath(); ctx.moveTo(x - 4, y + h / 2); ctx.lineTo(x + 4, y + h / 2); ctx.lineTo(x, y + h / 2 + 5); ctx.fill();
-    }
-
-    ctx.fillStyle = fg;
-    ctx.textAlign = 'center';
-    ctx.fillText(text, x, y + 3.5);
-    ctx.restore();
-  }
-
-  // ==========================================
-  // 6. INTERACTION & PATTERN GUIDE MODAL
-  // ==========================================
-  function initInteractions() {
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    // Symbol & Timeframe
-    document.getElementById('symbolSelect').addEventListener('change', (e) => {
-      state.symbol = e.target.value;
-      loadMarketData();
-    });
-
-    document.querySelectorAll('.tf-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.timeframe = btn.dataset.tf;
-        loadMarketData();
-      });
-    });
-
-    // Toggles
-    const bindToggle = (id, key, labelOn, labelOff) => {
-      const btn = document.getElementById(id);
-      btn.addEventListener('click', () => {
-        state[key] = !state[key];
-        btn.textContent = state[key] ? labelOn : labelOff;
-        btn.className = `tb-btn ${state[key] ? 'toggle-on' : 'toggle-off'}`;
-      });
-    };
-    bindToggle('btnToggleSMC', 'showSMC', 'SMC Structure: ON', 'SMC Structure: OFF');
-    bindToggle('btnTogglePatterns', 'showPatterns', 'Chart Patterns: ON', 'Chart Patterns: OFF');
-    bindToggle('btnToggleBands', 'showBands', 'Trend Bands: ON', 'Trend Bands: OFF');
-    bindToggle('btnAutoEA', 'autoEA', '🤖 Auto EA: ON', '🤖 Auto EA: OFF');
-    bindToggle('btnAutoBE', 'autoBE', '🛡️ Auto Breakeven TP1: ON', '🛡️ Auto Breakeven TP1: OFF');
-
-    document.getElementById('riskPctInput').addEventListener('input', updateDashboardTable);
-    document.getElementById('quickBuyBtn').addEventListener('click', () => openOrder('BUY', 'Quick Buy'));
-    document.getElementById('quickSellBtn').addEventListener('click', () => openOrder('SELL', 'Quick Sell'));
-    document.getElementById('btnResetChart').addEventListener('click', () => { state.barWidth = 9; state.panOffset = 0; });
-
-    // Left Drawing Tools
-    document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.activeTool = btn.dataset.tool;
-      });
-    });
-    document.getElementById('btnClearDrawings').addEventListener('click', () => { state.drawings = []; });
-
-    // Canvas Mouse Events (Pan, Zoom, Draw)
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 0.88;
-      state.barWidth = Math.min(28, Math.max(3, state.barWidth * factor));
-    }, { passive: false });
-
-    canvas.addEventListener('mousedown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const { startIdx, endIdx, chartW } = getVisibleRange(rect.width);
-      const chartH = rect.height - 26;
-
-      if (state.activeTool === 'cursor') {
-        state.isDragging = true;
-        state.dragStartX = e.clientX;
-        state.dragStartPan = state.panOffset;
-      } else {
-        // Compute price at cursor
-        let minP = Infinity, maxP = -Infinity;
-        for (let i = startIdx; i <= endIdx; i++) {
-          const c = state.candles[i];
-          if (c) { minP = Math.min(minP, c.low); maxP = Math.max(maxP, c.high); }
-        }
-        const pad = (maxP - minP) * 0.12 || 1;
-        minP -= pad; maxP += pad;
-        const price = minP + ((chartH - y) / chartH) * (maxP - minP);
-        const idx = xToIndex(x, startIdx);
-
-        if (state.activeTool === 'hline') {
-          state.drawings.push({ type: 'hline', i1: idx, p1: price, i2: idx, p2: price });
-        } else {
-          state.tempDrawing = { type: state.activeTool, i1: idx, p1: price, i2: idx, p2: price };
-        }
-      }
-    });
-
-    canvas.addEventListener('mousemove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      state.mouseX = e.clientX - rect.left;
-      state.mouseY = e.clientY - rect.top;
-
-      if (state.isDragging) {
-        const dx = e.clientX - state.dragStartX;
-        state.panOffset = Math.max(0, Math.min(state.candles.length - 25, state.dragStartPan + dx / state.barWidth));
-      } else if (state.tempDrawing) {
-        const { startIdx, endIdx } = getVisibleRange(rect.width);
-        const chartH = rect.height - 26;
-        let minP = Infinity, maxP = -Infinity;
-        for (let i = startIdx; i <= endIdx; i++) {
-          const c = state.candles[i];
-          if (c) { minP = Math.min(minP, c.low); maxP = Math.max(maxP, c.high); }
-        }
-        const pad = (maxP - minP) * 0.12 || 1;
-        minP -= pad; maxP += pad;
-        state.tempDrawing.i2 = xToIndex(state.mouseX, startIdx);
-        state.tempDrawing.p2 = minP + ((chartH - state.mouseY) / chartH) * (maxP - minP);
-      }
-    });
-
-    window.addEventListener('mouseup', () => {
-      state.isDragging = false;
-      if (state.tempDrawing) {
-        state.drawings.push(state.tempDrawing);
-        state.tempDrawing = null;
-      }
-    });
-
-    // Pattern Reference Modal
-    const modal = document.getElementById('patternModal');
-    document.getElementById('btnPatternGuide').addEventListener('click', () => {
-      renderPatternGuide();
-      modal.classList.add('open');
-    });
-    document.getElementById('btnCloseModal').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-  }
-
-  function renderPatternGuide() {
-    const patternsList = [
-      { name: 'Falling Wedge', bias: 'BULLISH', svg: '<polyline points="15,85 35,20 50,65 65,30 80,68 95,42 110,65" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="35" y1="20" x2="120" y2="52" stroke="#00e676" stroke-width="2"/><line x1="30" y1="65" x2="120" y2="72" stroke="#00e676" stroke-width="2"/>' },
-      { name: 'Rising Wedge', bias: 'BEARISH', svg: '<polyline points="15,20 35,85 50,40 65,75 80,35 95,60 110,38" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="30" y1="42" x2="120" y2="30" stroke="#ff5252" stroke-width="2"/><line x1="35" y1="85" x2="120" y2="48" stroke="#ff5252" stroke-width="2"/>' },
-      { name: 'Double Top', bias: 'BEARISH', svg: '<polyline points="15,85 40,25 65,65 90,25 115,85" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="20" y1="65" x2="125" y2="65" stroke="#ffd54f" stroke-dasharray="4,2" stroke-width="1.5"/>' },
-      { name: 'Double Bottom', bias: 'BULLISH', svg: '<polyline points="15,20 40,80 65,40 90,80 115,20" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="20" y1="40" x2="125" y2="40" stroke="#ffd54f" stroke-dasharray="4,2" stroke-width="1.5"/>' },
-      { name: 'Head & Shoulders', bias: 'BEARISH', svg: '<polyline points="15,85 32,42 48,68 68,18 88,68 104,42 122,85" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="20" y1="68" x2="125" y2="68" stroke="#ffd54f" stroke-dasharray="4,2" stroke-width="1.5"/>' },
-      { name: 'Inverse H&S', bias: 'BULLISH', svg: '<polyline points="15,20 32,62 48,36 68,86 88,36 104,62 122,20" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="20" y1="36" x2="125" y2="36" stroke="#ffd54f" stroke-dasharray="4,2" stroke-width="1.5"/>' },
-      { name: 'Bullish Pennant', bias: 'BULLISH', svg: '<polyline points="15,88 35,22 50,65 65,30 80,58 95,40 115,18" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="35" y1="22" x2="105" y2="44" stroke="#00e676" stroke-width="2"/><line x1="35" y1="68" x2="105" y2="46" stroke="#00e676" stroke-width="2"/>' },
-      { name: 'Bullish Rectangle', bias: 'BULLISH', svg: '<polyline points="15,88 32,32 48,68 64,32 80,68 96,32 115,15" fill="none" stroke="#d1d4dc" stroke-width="2"/><line x1="28" y1="32" x2="110" y2="32" stroke="#00e676" stroke-width="2"/><line x1="28" y1="68" x2="110" y2="68" stroke="#00e676" stroke-width="2"/>' }
-    ];
-
-    document.getElementById('patternGuideGrid').innerHTML = patternsList.map(p => `
-      <div class="pat-card">
-        <h4>${p.name}</h4>
-        <svg width="140" height="95" viewBox="0 0 140 95">${p.svg}</svg>
-        <span class="pat-tag ${p.bias === 'BULLISH' ? 'tag-bull' : 'tag-bear'}">
-          ${p.bias === 'BULLISH' ? '▲ Breakout BUY Setup' : '▼ Breakdown SELL Setup'}
-        </span>
-      </div>
-    `).join('');
-  }
-
-  // Start App
-  initInteractions();
-  loadMarketData();
-  requestAnimationFrame(drawChart);
-})();
-</script>
-</body>
-</html>
