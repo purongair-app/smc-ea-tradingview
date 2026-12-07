@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMC EA Pro - Live Chart & Pattern Detector (TradingView Style)</title>
+  <title>SMC EA Pro - Live Chart & Demo Trading (TradingView Style)</title>
   <style>
     :root {
       --bg-main: #131722;
@@ -17,7 +17,6 @@
       --red: #f23645;
       --blue: #2962ff;
       --gold: #f59e0b;
-      --purple: #9c27b0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif; }
@@ -26,25 +25,37 @@
     /* Top Toolbar */
     .topbar {
       height: 44px; background: var(--bg-main); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; padding: 0 10px; gap: 6px; font-size: 13px; flex-shrink: 0;
+      display: flex; align-items: center; padding: 0 10px; gap: 6px; font-size: 13px; flex-shrink: 0; overflow-x: auto;
     }
     .brand-badge {
       background: linear-gradient(135deg, #2962ff, #089981); color: #fff; font-weight: 700;
-      padding: 4px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 0.5px;
+      padding: 4px 8px; border-radius: 4px; font-size: 12px; letter-spacing: 0.5px; white-space: nowrap;
     }
-    .divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+
+    /* Mode Switcher Menu (Live vs Demo) */
+    .mode-switcher {
+      display: flex; background: #181c27; border: 1px solid #363a45; border-radius: 6px; padding: 2px; gap: 2px;
+    }
+    .mode-btn {
+      background: transparent; border: none; color: var(--text-muted); padding: 4px 10px;
+      border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 700; white-space: nowrap; transition: all 0.15s;
+    }
+    .mode-btn:hover { color: #fff; }
+    .mode-btn.active-live { background: #089981; color: #fff; box-shadow: 0 0 10px rgba(8, 153, 129, 0.4); }
+    .mode-btn.active-demo { background: #2962ff; color: #fff; box-shadow: 0 0 10px rgba(41, 98, 255, 0.4); }
+
+    .divider { width: 1px; height: 22px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
     select, .tb-btn {
       background: transparent; color: var(--text-main); border: 1px solid transparent;
       padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
-      transition: background 0.15s;
+      transition: background 0.15s; white-space: nowrap;
     }
     select:hover, .tb-btn:hover { background: var(--bg-hover); }
     select option { background: var(--bg-panel); color: var(--text-main); }
-    .tb-btn.active { color: var(--blue); background: rgba(41, 98, 255, 0.15); }
     .tb-btn.toggle-on { color: var(--green-bright); border-color: rgba(0, 230, 118, 0.3); background: rgba(8, 153, 129, 0.15); }
     .tb-btn.toggle-off { color: var(--text-muted); }
 
-    .tf-group { display: flex; gap: 2px; }
+    .tf-group, .zoom-group { display: flex; gap: 2px; align-items: center; }
     .tf-btn {
       background: transparent; border: none; color: var(--text-muted); padding: 4px 7px;
       border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
@@ -52,12 +63,19 @@
     .tf-btn:hover { background: var(--bg-hover); color: var(--text-main); }
     .tf-btn.active { color: var(--blue); background: rgba(41, 98, 255, 0.18); }
 
+    .zoom-btn {
+      background: var(--bg-panel); border: 1px solid #363a45; color: var(--text-main);
+      padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .zoom-btn:hover { background: var(--bg-hover); color: #fff; }
+
     .live-pill {
       margin-left: auto; display: flex; align-items: center; gap: 6px;
-      background: var(--bg-panel); padding: 4px 10px; border-radius: 12px; font-size: 11px;
+      background: var(--bg-panel); padding: 4px 10px; border-radius: 12px; font-size: 11px; white-space: nowrap;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); box-shadow: 0 0 8px var(--green-bright); }
     .dot.sim { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
     /* Main Workspace */
     .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
@@ -75,13 +93,13 @@
     .tool-btn.active { background: rgba(41, 98, 255, 0.2); color: var(--blue); }
 
     /* Chart Area */
-    .chart-wrap { flex: 1; position: relative; background: var(--bg-main); overflow: hidden; }
+    .chart-wrap { flex: 1; position: relative; background: var(--bg-main); overflow: hidden; touch-action: none; }
     canvas#chartCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
-    /* Floating Top-Left HUD (TradingView OHLC + Quick Order + SMC Panel) */
+    /* Floating Top-Left HUD */
     .hud-topleft {
       position: absolute; top: 10px; left: 12px; pointer-events: none;
-      display: flex; flex-direction: column; gap: 6px; z-index: 5; align-items: flex-start;
+      display: flex; flex-direction: column; gap: 6px; z-index: 6; align-items: flex-start;
     }
     .ohlc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; }
     .sym-title { font-weight: 700; font-size: 14px; color: #fff; }
@@ -89,26 +107,35 @@
     .up-txt { color: var(--green); }
     .dn-txt { color: var(--red); }
 
+    /* Bid/Ask Quote Display (Live Mode) & Quick Order Buttons (Demo Mode) */
     .order-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; }
     .trade-btn {
-      padding: 4px 10px; border-radius: 4px; border: 1px solid; cursor: pointer;
-      display: flex; flex-direction: column; min-width: 84px; transition: transform 0.1s;
+      padding: 4px 10px; border-radius: 4px; border: 1px solid;
+      display: flex; flex-direction: column; min-width: 88px; transition: transform 0.1s;
     }
-    .trade-btn:active { transform: scale(0.97); }
+    .trade-btn.clickable { cursor: pointer; }
+    .trade-btn.clickable:active { transform: scale(0.97); }
     .btn-sell { background: rgba(242, 54, 69, 0.15); border-color: var(--red); color: #fff; }
     .btn-buy { background: rgba(41, 98, 255, 0.15); border-color: var(--blue); color: #fff; }
     .trade-price { font-family: monospace; font-size: 13px; font-weight: 700; }
     .trade-sub { font-size: 10px; opacity: 0.85; }
     .spread-badge { font-size: 11px; color: var(--text-muted); font-family: monospace; }
 
-    /* Floating SMC EA Dashboard (Top-Left) */
+    /* SMC EA Target Levels Panel (Top-Left) */
     .smc-panel {
-      pointer-events: auto; width: 215px;
+      pointer-events: auto; width: 218px;
       background: rgba(22, 26, 37, 0.92); border: 1px solid #363a45; border-radius: 4px;
-      font-size: 11px; z-index: 6; backdrop-filter: blur(4px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      font-size: 11px; backdrop-filter: blur(4px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      overflow: hidden;
     }
+    .smc-collapse-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 3px 7px; background: #181c27; border-bottom: 1px solid #2e3340;
+      font-size: 10px; font-weight: 700; color: #b2b5be; cursor: pointer;
+    }
+    .smc-collapse-bar:hover { color: #fff; background: #232836; }
     .smc-table { width: 100%; border-collapse: collapse; }
-    .smc-table th, .smc-table td { border: 1px solid #2e3340; padding: 3px 6px; text-align: center; }
+    .smc-table th, .smc-table td { border: 1px solid #2e3340; padding: 2.5px 6px; text-align: center; }
     .hdr-long { background: #1b7a43; color: #fff; font-weight: 700; }
     .hdr-short { background: #b71c1c; color: #fff; font-weight: 700; }
     .hdr-dark { background: #1e222d; color: #d1d4dc; font-weight: 600; }
@@ -117,13 +144,14 @@
     .status-blue { background: #1565c0; color: #fff; font-weight: 700; }
     .status-up { background: #1b7a43; color: #fff; font-weight: 700; }
     .status-dn { background: #b71c1c; color: #fff; font-weight: 700; }
-    .pattern-row { background: #262b38; color: #ffd54f; font-weight: 700; font-size: 11px; }
+    .pattern-row { background: #262b38; color: #ffd54f; font-weight: 700; font-size: 10.5px; }
 
-    /* Bottom EA Portfolio & Risk Bar */
+    /* Bottom Demo Portfolio Bar (Hidden in Live Mode) */
     .bottombar {
       height: 118px; background: var(--bg-panel); border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; flex-shrink: 0; font-size: 12px;
+      display: none; flex-direction: column; flex-shrink: 0; font-size: 12px;
     }
+    .bottombar.visible { display: flex; }
     .bb-header {
       display: flex; align-items: center; justify-content: space-between; padding: 5px 12px;
       border-bottom: 1px solid var(--border); background: #181c27; flex-wrap: wrap; gap: 8px;
@@ -174,14 +202,23 @@
   <div class="topbar">
     <div class="brand-badge">SMC EA PRO</div>
 
-    <select id="symbolSelect" title="เลือกคู่เงิน (ข้อมูลจริง Binance / จำลอง)">
+    <!-- Menu Switcher: Live Chart vs Demo Simulator -->
+    <div class="mode-switcher">
+      <button class="mode-btn active-live" id="menuLiveBtn">📡 กราฟสด (Live)</button>
+      <button class="mode-btn" id="menuDemoBtn">🧪 ทดลองเทรด (Demo)</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <select id="symbolSelect" title="เลือกคู่เงิน">
       <option value="PAXGUSDT" selected>PAXGUSDT (ทองคำ Spot/XAU)</option>
       <option value="BTCUSDT">BTCUSDT (Bitcoin)</option>
       <option value="ETHUSDT">ETHUSDT (Ethereum)</option>
       <option value="SOLUSDT">SOLUSDT (Solana)</option>
       <option value="XRPUSDT">XRPUSDT (Ripple)</option>
       <option value="BNBUSDT">BNBUSDT (BNB)</option>
-      <option value="SIM_XAUUSD">SIM-XAUUSD (จำลองเร็ว)</option>
+      <option value="ADAUSDT">ADAUSDT (Cardano)</option>
+      <option value="SIM_XAUUSD" id="optSimXau" disabled>SIM-XAUUSD (เฉพาะโหมดทดลอง)</option>
     </select>
 
     <div class="divider"></div>
@@ -198,10 +235,20 @@
 
     <div class="divider"></div>
 
-    <button class="tb-btn toggle-on" id="btnToggleSMC">SMC Structure: ON</button>
-    <button class="tb-btn toggle-on" id="btnTogglePatterns">Chart Patterns: ON</button>
-    <button class="tb-btn toggle-on" id="btnToggleBands">Trend Bands: ON</button>
+    <div class="zoom-group" title="ย่อ/ขยายกราฟ (หรือหมุนลูกกลิ้งเมาส์ / ลากแถบราคาด้านขวา)">
+      <button class="zoom-btn" id="btnZoomOut">➖</button>
+      <button class="zoom-btn" id="btnZoomIn">➕</button>
+      <button class="zoom-btn" id="btnAutoScale">Auto</button>
+      <button class="zoom-btn" id="btnResetChart" title="รีเซ็ตมุมมองกราฟ">⟲</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="tb-btn toggle-on" id="btnToggleSMC">SMC: ON</button>
+    <button class="tb-btn toggle-on" id="btnTogglePatterns">Patterns: ON</button>
+    <button class="tb-btn toggle-on" id="btnToggleBands">Bands: ON</button>
     <button class="tb-btn" id="btnPatternGuide">📖 คู่มือ Pattern</button>
+    <button class="tb-btn" id="btnReconnect" title="รีเฟรชข้อมูลกราฟ">🔄</button>
 
     <div class="live-pill">
       <div class="dot" id="feedDot"></div>
@@ -209,47 +256,53 @@
     </div>
   </div>
 
-  <!-- Workspace -->
+  <!-- Main Workspace -->
   <div class="workspace">
     <!-- Left Drawing Tools -->
     <div class="leftbar">
-      <button class="tool-btn active" data-tool="cursor" title="กากบาท (Crosshair)">✛</button>
-      <button class="tool-btn" data-tool="trendline" title="เส้นแนวโน้ม (Trend Line)">╱</button>
-      <button class="tool-btn" data-tool="hline" title="เส้นแนวนอน (Horizontal Line)">─</button>
-      <button class="tool-btn" data-tool="rect" title="กล่องโซน (Supply/Demand Box)">▭</button>
-      <button class="tool-btn" data-tool="fib" title="ฟีโบนัชชี (Fib Retracement)">☰</button>
-      <button class="tool-btn" data-tool="measure" title="ไม้บรรทัดวัดระยะ (%)">📏</button>
+      <button class="tool-btn active" data-tool="cursor" title="กากบาท / เลื่อนกราฟ">✛</button>
+      <button class="tool-btn" data-tool="trendline" title="เส้นแนวโน้ม">╱</button>
+      <button class="tool-btn" data-tool="hline" title="เส้นแนวนอน">─</button>
+      <button class="tool-btn" data-tool="rect" title="กล่องโซน">▭</button>
+      <button class="tool-btn" data-tool="fib" title="ฟีโบนัชชี">☰</button>
+      <button class="tool-btn" data-tool="measure" title="ไม้บรรทัดวัดระยะ">📏</button>
       <div style="flex:1"></div>
       <button class="tool-btn" id="btnClearDrawings" title="ลบเส้นที่วาดทั้งหมด">🗑️</button>
     </div>
 
-    <!-- Main Chart Canvas -->
+    <!-- Chart Canvas -->
     <div class="chart-wrap" id="chartContainer">
       <canvas id="chartCanvas"></canvas>
 
-      <!-- Top-Left OHLC + Quick Trade + SMC EA Dashboard Table -->
+      <!-- Top-Left HUD: OHLC + Bid/Ask or Quick Order + SMC TP/SL Box -->
       <div class="hud-topleft">
         <div class="ohlc-row">
-          <span class="sym-title" id="hudSymbol">PAXGUSDT · 5 · BINANCE LIVE</span>
+          <span class="sym-title" id="hudSymbol">PAXGUSDT · 5M · LIVE REAL-TIME</span>
           <span class="ohlc-val">เปิด<span id="hudO">-</span></span>
           <span class="ohlc-val">สูง<span id="hudH">-</span></span>
           <span class="ohlc-val">ต่ำ<span id="hudL">-</span></span>
           <span class="ohlc-val">ปิด<span id="hudC">-</span></span>
         </div>
+
         <div class="order-box">
           <button class="trade-btn btn-sell" id="quickSellBtn">
-            <span class="trade-price" id="sellPriceTxt">0.00</span>
-            <span class="trade-sub">ขาย (SHORT)</span>
+            <span class="trade-price" id="sellPriceTxt">-</span>
+            <span class="trade-sub" id="sellSubTxt">BID (ราคาขายตลาด)</span>
           </button>
-          <span class="spread-badge" id="spreadTxt">0.5</span>
+          <span class="spread-badge" id="spreadTxt">-</span>
           <button class="trade-btn btn-buy" id="quickBuyBtn">
-            <span class="trade-price" id="buyPriceTxt">0.00</span>
-            <span class="trade-sub">ซื้อ (LONG)</span>
+            <span class="trade-price" id="buyPriceTxt">-</span>
+            <span class="trade-sub" id="buySubTxt">ASK (ราคาซื้อตลาด)</span>
           </button>
         </div>
 
+        <!-- SMC EA Target Levels Panel -->
         <div class="smc-panel">
-          <table class="smc-table">
+          <div class="smc-collapse-bar" id="btnToggleTable" title="คลิกเพื่อพับ/กางกล่องเป้าหมายราคา">
+            <span>🎯 SMC EA ENTRY / TP / SL</span>
+            <span id="tblCollapseIcon">▾</span>
+          </div>
+          <table class="smc-table" id="smcTableBody">
             <tr><th class="hdr-long">Long-Buy</th><th class="hdr-long">Value</th></tr>
             <tr><td class="hdr-dark">Entry</td><td class="val-green" id="tblLongEntry">-</td></tr>
             <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblLongTP1">-</td></tr>
@@ -264,7 +317,7 @@
             <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblShortTP3">-</td></tr>
             <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblShortSL">-</td></tr>
 
-            <tr><td class="status-blue">Status</td><td class="status-up" id="tblTrendStatus">Uptrend</td></tr>
+            <tr><td class="status-blue">Status</td><td class="status-up" id="tblTrendStatus">-</td></tr>
             <tr><td class="hdr-dark">Pattern</td><td class="pattern-row" id="tblActivePattern">Scanning...</td></tr>
           </table>
         </div>
@@ -272,20 +325,20 @@
     </div>
   </div>
 
-  <!-- Bottom EA & Risk Management Panel -->
-  <div class="bottombar">
+  <!-- Bottom Demo Portfolio Bar (Shown ONLY in Demo Mode) -->
+  <div class="bottombar" id="demoBottomBar">
     <div class="bb-header">
       <div class="bb-stats">
-        <div class="stat-item">ยอดเงินพอร์ต: <span id="balTxt" style="color:#fff;">$10,000.00</span></div>
+        <div class="stat-item">พอร์ตทดลอง: <span id="balTxt" style="color:#fff;">$10,000.00</span></div>
         <div class="stat-item">Equity: <span id="eqTxt" style="color:#00e676;">$10,000.00</span></div>
-        <div class="stat-item">กำไร/ขาดทุนลอยตัว: <span id="pnlTxt">$0.00</span></div>
+        <div class="stat-item">กำไร/ขาดทุน: <span id="pnlTxt">$0.00</span></div>
         <div class="stat-item">Risk/ไม้ (%): <input type="number" id="riskPctInput" class="risk-input" value="1.0" step="0.5" min="0.1" max="10" /></div>
         <div class="stat-item">Lot คำนวณ: <span id="calcLotTxt" style="color:#ffd54f;">0.10</span></div>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <button class="tb-btn toggle-off" id="btnAutoEA">🤖 Auto EA: OFF</button>
-        <button class="tb-btn toggle-on" id="btnAutoBE">🛡️ Auto Breakeven TP1: ON</button>
-        <button class="tb-btn" id="btnResetChart" title="รีเซ็ตมุมมองกราฟ">⟲ รีเซ็ตกราฟ</button>
+        <button class="tb-btn toggle-on" id="btnAutoBE">🛡️ Auto BE TP1: ON</button>
+        <button class="tb-btn" id="btnResetDemo" title="รีเซ็ตยอดเงินพอร์ตทดลอง">↺ รีเซ็ตพอร์ต</button>
       </div>
     </div>
     <div class="bb-orders">
@@ -295,18 +348,18 @@
             <th>#ID</th>
             <th>คู่เงิน</th>
             <th>ฝั่ง</th>
-            <th>รูปแบบ/เหตุผล</th>
+            <th>เหตุผล</th>
             <th>Lot</th>
             <th>ราคาเปิด</th>
             <th>ปัจจุบัน</th>
             <th>SL</th>
             <th>TP1 / TP2</th>
-            <th>กำไร/ขาดทุน ($)</th>
+            <th>P/L ($)</th>
             <th>จัดการ</th>
           </tr>
         </thead>
         <tbody id="ordersBody">
-          <tr><td colspan="11" style="color:#787b86; text-align:center;">ยังไม่มีออเดอร์เปิดอยู่ — กดปุ่ม ซื้อ/ขาย ด้านบน หรือเปิดโหมด Auto EA</td></tr>
+          <tr><td colspan="11" style="color:#787b86; text-align:center;">โหมดทดลองเทรด — กดปุ่ม ซื้อ (LONG) หรือ ขาย (SHORT) ด้านบนเพื่อซ้อมเปิดออเดอร์</td></tr>
         </tbody>
       </table>
     </div>
@@ -316,7 +369,7 @@
   <div class="modal-backdrop" id="patternModal">
     <div class="modal-card">
       <div class="modal-head">
-        <span>📐 คู่มือ Price Chart Breakout & Reversal Patterns (ระบบตรวจจับอัตโนมัติบนกราฟ)</span>
+        <span>📐 คู่มือ Price Chart Breakout & Reversal Patterns (ตรวจจับอัตโนมัติบนกราฟ)</span>
         <button class="tb-btn" id="btnCloseModal" style="font-size:16px;">✕</button>
       </div>
       <div class="modal-body" id="patternGuideGrid"></div>
@@ -325,34 +378,48 @@
 
 <script>
 (() => {
+  const PRICE_AXIS_WIDTH = 82;
+
   const state = {
+    appMode: 'live', // 'live' | 'demo'
     symbol: 'PAXGUSDT',
     timeframe: '5m',
     candles: [],
-    isLive: true,
     ws: null,
+    pollTimer: null,
     simTimer: null,
     decimals: 2,
 
+    // Indicator Toggles
     showSMC: true,
     showPatterns: true,
     showBands: true,
     autoEA: false,
     autoBE: true,
 
+    // Viewport
     barWidth: 9,
     offsetBars: 18,
     panOffset: 0,
-    isDragging: false,
+    priceZoom: 1.0,
+    pricePanOffset: 0,
+    dragMode: null,
     dragStartX: 0,
+    dragStartY: 0,
     dragStartPan: 0,
+    dragStartPriceZoom: 1.0,
+    dragStartPricePan: 0,
+    pinchStartDist: 0,
+    pinchStartBarW: 9,
     mouseX: -1,
     mouseY: -1,
 
+    // Drawings
     activeTool: 'cursor',
     drawings: [],
     tempDrawing: null,
 
+    // Analysis
     smc: {
       trend: 'Uptrend',
       structures: [],
@@ -364,6 +431,7 @@
     },
     detectedPatterns: [],
 
+    // Demo Portfolio
     balance: 10000,
     orders: [],
     orderSeq: 1,
@@ -377,51 +445,95 @@
     SOLUSDT: 2,
     XRPUSDT: 4,
     BNBUSDT: 2,
+    ADAUSDT: 4,
     SIM_XAUUSD: 2
   };
 
   const canvas = document.getElementById('chartCanvas');
   const ctx = canvas.getContext('2d');
 
-  function setFeedStatus(text, isLive) {
+  // ==========================================
+  // 1. MODE SWITCHER (LIVE vs DEMO)
+  // ==========================================
+  function switchAppMode(newMode) {
+    state.appMode = newMode;
+    const isLiveMode = newMode === 'live';
+
+    document.getElementById('menuLiveBtn').className = `mode-btn ${isLiveMode ? 'active-live' : ''}`;
+    document.getElementById('menuDemoBtn').className = `mode-btn ${!isLiveMode ? 'active-demo' : ''}`;
+
+    const simOpt = document.getElementById('optSimXau');
+    simOpt.disabled = isLiveMode;
+    simOpt.textContent = isLiveMode ? 'SIM-XAUUSD (เฉพาะโหมดทดลอง)' : 'SIM-XAUUSD (กราฟจำลองเร็ว)';
+
+    const bottomBar = document.getElementById('demoBottomBar');
+    bottomBar.classList.toggle('visible', !isLiveMode);
+
+    const sellBtn = document.getElementById('quickSellBtn');
+    const buyBtn = document.getElementById('quickBuyBtn');
+    sellBtn.classList.toggle('clickable', !isLiveMode);
+    buyBtn.classList.toggle('clickable', !isLiveMode);
+
+    document.getElementById('sellSubTxt').textContent = isLiveMode ? 'BID (ราคาขายตลาด)' : 'กดขาย (DEMO SHORT)';
+    document.getElementById('buySubTxt').textContent = isLiveMode ? 'ASK (ราคาซื้อตลาด)' : 'กดซื้อ (DEMO LONG)';
+
+    if (isLiveMode && state.symbol === 'SIM_XAUUSD') {
+      state.symbol = 'PAXGUSDT';
+      document.getElementById('symbolSelect').value = 'PAXGUSDT';
+    }
+
+    setTimeout(resizeCanvas, 20);
+    loadMarketData();
+  }
+
+  // ==========================================
+  // 2. DATA FEED (PURE LIVE vs DEMO SIMULATOR)
+  // ==========================================
+  function setFeedStatus(text, type = 'ok') {
     document.getElementById('feedStatus').textContent = text;
     const dot = document.getElementById('feedDot');
-    dot.className = isLive ? 'dot' : 'dot sim';
+    dot.className = type === 'ok' ? 'dot' : type === 'sim' ? 'dot sim' : 'dot err';
   }
 
   function cleanupStreams() {
-    if (state.ws) {
-      try { state.ws.close(); } catch (_) {}
-      state.ws = null;
+    if (state.ws) { try { state.ws.close(); } catch (_) {} state.ws = null; }
+    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
+  }
+
+  async function fetchKlinesFromEndpoints(symbol, interval, limit = 250) {
+    const endpoints = [
+      `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`,
+      `https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`
+    ];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) return await res.json();
+      } catch (_) {}
     }
-    if (state.simTimer) {
-      clearInterval(state.simTimer);
-      state.simTimer = null;
-    }
+    throw new Error('Cannot connect to live feed');
   }
 
   async function loadMarketData() {
     cleanupStreams();
     state.decimals = SYMBOL_DECIMALS[state.symbol] || 2;
     state.panOffset = 0;
-    state.drawings = [];
+    state.priceZoom = 1.0;
+    state.pricePanOffset = 0;
     state.lastAutoSignalBar = -1;
 
-    document.getElementById('hudSymbol').textContent =
-      `${state.symbol} · ${state.timeframe.toUpperCase()} · ${state.symbol.startsWith('SIM') ? 'SIMULATOR' : 'BINANCE LIVE'}`;
+    const tag = state.appMode === 'live' ? 'LIVE REAL-TIME' : 'DEMO WORKSPACE';
+    document.getElementById('hudSymbol').textContent = `${state.symbol} · ${state.timeframe.toUpperCase()} · ${tag}`;
 
-    if (state.symbol === 'SIM_XAUUSD') {
+    if (state.symbol === 'SIM_XAUUSD' && state.appMode === 'demo') {
       startSimulatedFeed(3781.88, 3.2);
       return;
     }
 
-    setFeedStatus(`กำลังโหลดข้อมูลจริง ${state.symbol}...`, true);
+    setFeedStatus(`กำลังโหลดข้อมูลจริง ${state.symbol}...`, 'ok');
     try {
-      const url = `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=220`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const raw = await res.json();
-
+      const raw = await fetchKlinesFromEndpoints(state.symbol, state.timeframe, 250);
       state.candles = raw.map(k => ({
         time: Math.floor(k[0] / 1000),
         open: parseFloat(k[1]),
@@ -431,59 +543,97 @@
         volume: parseFloat(k[5])
       }));
 
-      state.isLive = true;
       runFullAnalysis();
       updateHUD();
-      connectBinanceWebSocket();
+      connectLiveStream();
     } catch (err) {
-      console.warn('Binance REST fallback to simulator:', err);
-      const fallbackBase = state.symbol === 'BTCUSDT' ? 96500 : state.symbol === 'ETHUSDT' ? 3450 : 2750;
-      startSimulatedFeed(fallbackBase, fallbackBase * 0.0012);
+      if (state.appMode === 'live') {
+        setFeedStatus('ดึงข้อมูลสดไม่สำเร็จ กรุณากด 🔄 รีเฟรช', 'err');
+      } else {
+        const fallbackBase = state.symbol === 'BTCUSDT' ? 96500 : state.symbol === 'ETHUSDT' ? 3450 : 2750;
+        startSimulatedFeed(fallbackBase, fallbackBase * 0.0012);
+      }
     }
   }
 
-  function connectBinanceWebSocket() {
+  function connectLiveStream() {
     const stream = `${state.symbol.toLowerCase()}@kline_${state.timeframe}`;
-    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${stream}`);
-    state.ws = ws;
+    try {
+      const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${stream}`);
+      state.ws = ws;
 
-    ws.onopen = () => setFeedStatus(`Live Real-Time (${state.symbol})`, true);
-    ws.onmessage = (evt) => {
-      const msg = JSON.parse(evt.data);
-      if (!msg.k) return;
-      const k = msg.k;
-      const bar = {
-        time: Math.floor(k.t / 1000),
-        open: parseFloat(k.o),
-        high: parseFloat(k.h),
-        low: parseFloat(k.l),
-        close: parseFloat(k.c),
-        volume: parseFloat(k.v)
+      ws.onopen = () => setFeedStatus(
+        state.appMode === 'live' ? `LIVE REAL-TIME · ${state.symbol}` : `DEMO (ราคาจริง) · ${state.symbol}`,
+        'ok'
+      );
+      ws.onmessage = (evt) => {
+        const msg = JSON.parse(evt.data);
+        if (!msg.k) return;
+        const k = msg.k;
+        const bar = {
+          time: Math.floor(k.t / 1000),
+          open: parseFloat(k.o),
+          high: parseFloat(k.h),
+          low: parseFloat(k.l),
+          close: parseFloat(k.c),
+          volume: parseFloat(k.v)
+        };
+
+        const last = state.candles[state.candles.length - 1];
+        if (last && last.time === bar.time) {
+          state.candles[state.candles.length - 1] = bar;
+        } else {
+          state.candles.push(bar);
+          if (state.candles.length > 400) state.candles.shift();
+        }
+        runFullAnalysis();
+        if (state.appMode === 'demo') updateOrdersPnL();
+        updateHUD();
       };
+      ws.onerror = () => startRestPollingFallback();
+      ws.onclose = () => { if (!state.pollTimer && !state.simTimer) startRestPollingFallback(); };
+    } catch (_) {
+      startRestPollingFallback();
+    }
+  }
 
-      const last = state.candles[state.candles.length - 1];
-      if (last && last.time === bar.time) {
-        state.candles[state.candles.length - 1] = bar;
-      } else {
-        state.candles.push(bar);
-        if (state.candles.length > 300) state.candles.shift();
-      }
-      runFullAnalysis();
-      updateOrdersPnL();
-      updateHUD();
-    };
-    ws.onerror = () => setFeedStatus('การเชื่อมต่อสะดุด (กำลังรีเชื่อมต่อ...)', false);
+  function startRestPollingFallback() {
+    if (state.pollTimer) return;
+    setFeedStatus(`LIVE REST · ${state.symbol}`, 'ok');
+    state.pollTimer = setInterval(async () => {
+      try {
+        const raw = await fetchKlinesFromEndpoints(state.symbol, state.timeframe, 5);
+        raw.forEach(k => {
+          const bar = {
+            time: Math.floor(k[0] / 1000),
+            open: parseFloat(k[1]),
+            high: parseFloat(k[2]),
+            low: parseFloat(k[3]),
+            close: parseFloat(k[4]),
+            volume: parseFloat(k[5])
+          };
+          const last = state.candles[state.candles.length - 1];
+          if (last && last.time === bar.time) {
+            state.candles[state.candles.length - 1] = bar;
+          } else if (!last || bar.time > last.time) {
+            state.candles.push(bar);
+          }
+        });
+        runFullAnalysis();
+        if (state.appMode === 'demo') updateOrdersPnL();
+        updateHUD();
+      } catch (_) {}
+    }, 2500);
   }
 
   function startSimulatedFeed(basePrice, volatility) {
-    state.isLive = false;
-    setFeedStatus('โหมดจำลอง (Simulated Live Feed)', false);
+    setFeedStatus('DEMO SIMULATOR (กราฟจำลองเร็ว)', 'sim');
     const now = Math.floor(Date.now() / 1000);
     const stepSec = 300;
     const arr = [];
     let p = basePrice - volatility * 15;
 
-    for (let i = 200; i >= 0; i--) {
+    for (let i = 220; i >= 0; i--) {
       const wave = Math.sin(i * 0.14) * volatility * 4 + Math.cos(i * 0.05) * volatility * 6;
       const open = p;
       const delta = (Math.random() - 0.48) * volatility * 1.4 + (basePrice + wave - p) * 0.08;
@@ -506,14 +656,9 @@
 
       if (Math.random() < 0.16) {
         state.candles.push({
-          time: last.time + stepSec,
-          open: last.close,
-          high: last.close,
-          low: last.close,
-          close: last.close,
-          volume: 120
+          time: last.time + stepSec, open: last.close, high: last.close, low: last.close, close: last.close, volume: 120
         });
-        if (state.candles.length > 300) state.candles.shift();
+        if (state.candles.length > 350) state.candles.shift();
       }
       runFullAnalysis();
       updateOrdersPnL();
@@ -521,12 +666,13 @@
     }, 650);
   }
 
+  // ==========================================
+  // 3. SMC & CHART PATTERN ANALYSIS ENGINE
+  // ==========================================
   function findSwings(candles, left = 4, right = 4) {
-    const highs = [];
-    const lows = [];
+    const highs = [], lows = [];
     for (let i = left; i < candles.length - right; i++) {
-      let isHigh = true;
-      let isLow = true;
+      let isHigh = true, isLow = true;
       for (let j = i - left; j <= i + right; j++) {
         if (j === i) continue;
         if (candles[j].high >= candles[i].high) isHigh = false;
@@ -551,11 +697,8 @@
       const mid = sum / n;
       const atr = trSum / n;
       bands.push({
-        mid,
-        upper: mid + atr * 2.4,
-        lower: mid - atr * 2.4,
-        innerUp: mid + atr * 0.65,
-        innerDn: mid - atr * 0.65
+        mid, upper: mid + atr * 2.4, lower: mid - atr * 2.4,
+        innerUp: mid + atr * 0.65, innerDn: mid - atr * 0.65
       });
     }
     return bands;
@@ -569,91 +712,59 @@
     const lastIdx = candles.length - 1;
     const currPrice = candles[lastIdx].close;
 
-    const h1 = highs[highs.length - 2];
-    const h2 = highs[highs.length - 1];
+    const h1 = highs[highs.length - 2], h2 = highs[highs.length - 1];
     if (h1 && h2 && (h2.index - h1.index) >= 5 && (lastIdx - h2.index) <= 28) {
       const diffPct = Math.abs(h1.price - h2.price) / h1.price;
       const midLow = Math.min(...candles.slice(h1.index, h2.index + 1).map(c => c.low));
       if (diffPct < 0.0045 && (h1.price - midLow) > 0) {
         const height = Math.max(h1.price, h2.price) - midLow;
         patterns.push({
-          name: 'Double Top',
-          bias: 'BEARISH',
-          p1: h1, p2: h2,
-          neckline: midLow,
-          entry: midLow,
-          stop: Math.max(h1.price, h2.price) + height * 0.15,
-          target: midLow - height,
-          startIdx: Math.max(0, h1.index - 4),
-          endIdx: Math.min(lastIdx, h2.index + 8)
+          name: 'Double Top', bias: 'BEARISH', p1: h1, p2: h2, neckline: midLow,
+          entry: midLow, stop: Math.max(h1.price, h2.price) + height * 0.15, target: midLow - height,
+          startIdx: Math.max(0, h1.index - 4), endIdx: Math.min(lastIdx, h2.index + 8)
         });
       }
     }
 
-    const l1 = lows[lows.length - 2];
-    const l2 = lows[lows.length - 1];
+    const l1 = lows[lows.length - 2], l2 = lows[lows.length - 1];
     if (l1 && l2 && (l2.index - l1.index) >= 5 && (lastIdx - l2.index) <= 28) {
       const diffPct = Math.abs(l1.price - l2.price) / l1.price;
       const midHigh = Math.max(...candles.slice(l1.index, l2.index + 1).map(c => c.high));
       if (diffPct < 0.0045 && (midHigh - l1.price) > 0) {
         const height = midHigh - Math.min(l1.price, l2.price);
         patterns.push({
-          name: 'Double Bottom',
-          bias: 'BULLISH',
-          p1: l1, p2: l2,
-          neckline: midHigh,
-          entry: midHigh,
-          stop: Math.min(l1.price, l2.price) - height * 0.15,
-          target: midHigh + height,
-          startIdx: Math.max(0, l1.index - 4),
-          endIdx: Math.min(lastIdx, l2.index + 8)
+          name: 'Double Bottom', bias: 'BULLISH', p1: l1, p2: l2, neckline: midHigh,
+          entry: midHigh, stop: Math.min(l1.price, l2.price) - height * 0.15, target: midHigh + height,
+          startIdx: Math.max(0, l1.index - 4), endIdx: Math.min(lastIdx, l2.index + 8)
         });
       }
     }
 
     if (highs.length >= 3) {
-      const sL = highs[highs.length - 3];
-      const head = highs[highs.length - 2];
-      const sR = highs[highs.length - 1];
+      const sL = highs[highs.length - 3], head = highs[highs.length - 2], sR = highs[highs.length - 1];
       if ((lastIdx - sR.index) <= 25 && head.price > sL.price && head.price > sR.price) {
-        const shoulderDiff = Math.abs(sL.price - sR.price) / head.price;
-        if (shoulderDiff < 0.007) {
+        if (Math.abs(sL.price - sR.price) / head.price < 0.007) {
           const neck = Math.min(...candles.slice(sL.index, sR.index + 1).map(c => c.low));
           const h = head.price - neck;
           patterns.push({
-            name: 'Head & Shoulders',
-            bias: 'BEARISH',
-            points: [sL, head, sR],
-            neckline: neck,
-            entry: neck,
-            stop: sR.price + h * 0.15,
-            target: neck - h,
-            startIdx: Math.max(0, sL.index - 4),
-            endIdx: Math.min(lastIdx, sR.index + 8)
+            name: 'Head & Shoulders', bias: 'BEARISH', points: [sL, head, sR], neckline: neck,
+            entry: neck, stop: sR.price + h * 0.15, target: neck - h,
+            startIdx: Math.max(0, sL.index - 4), endIdx: Math.min(lastIdx, sR.index + 8)
           });
         }
       }
     }
 
     if (lows.length >= 3) {
-      const sL = lows[lows.length - 3];
-      const head = lows[lows.length - 2];
-      const sR = lows[lows.length - 1];
+      const sL = lows[lows.length - 3], head = lows[lows.length - 2], sR = lows[lows.length - 1];
       if ((lastIdx - sR.index) <= 25 && head.price < sL.price && head.price < sR.price) {
-        const shoulderDiff = Math.abs(sL.price - sR.price) / head.price;
-        if (shoulderDiff < 0.007) {
+        if (Math.abs(sL.price - sR.price) / head.price < 0.007) {
           const neck = Math.max(...candles.slice(sL.index, sR.index + 1).map(c => c.high));
           const h = neck - head.price;
           patterns.push({
-            name: 'Inverse H&S',
-            bias: 'BULLISH',
-            points: [sL, head, sR],
-            neckline: neck,
-            entry: neck,
-            stop: sR.price - h * 0.15,
-            target: neck + h,
-            startIdx: Math.max(0, sL.index - 4),
-            endIdx: Math.min(lastIdx, sR.index + 8)
+            name: 'Inverse H&S', bias: 'BULLISH', points: [sL, head, sR], neckline: neck,
+            entry: neck, stop: sR.price - h * 0.15, target: neck + h,
+            startIdx: Math.max(0, sL.index - 4), endIdx: Math.min(lastIdx, sR.index + 8)
           });
         }
       }
@@ -664,62 +775,34 @@
       const botSlope = (l2.price - l1.price) / Math.max(1, l2.index - l1.index);
       const startIdx = Math.min(h1.index, l1.index);
       const endIdx = Math.min(lastIdx, Math.max(h2.index, l2.index) + 6);
-
-      const topStart = h1.price;
-      const topEnd = h1.price + topSlope * (endIdx - h1.index);
-      const botStart = l1.price;
-      const botEnd = l1.price + botSlope * (endIdx - l1.index);
-
-      const startSpread = topStart - botStart;
-      const endSpread = topEnd - botEnd;
+      const topStart = h1.price, topEnd = h1.price + topSlope * (endIdx - h1.index);
+      const botStart = l1.price, botEnd = l1.price + botSlope * (endIdx - l1.index);
+      const startSpread = topStart - botStart, endSpread = topEnd - botEnd;
 
       if (startSpread > 0 && endSpread > 0) {
         if (topSlope < 0 && botSlope < 0 && endSpread < startSpread * 0.88) {
           patterns.push({
-            name: 'Falling Wedge',
-            bias: 'BULLISH',
+            name: 'Falling Wedge', bias: 'BULLISH',
             wedge: { startIdx, endIdx, topStart, topEnd, botStart, botEnd },
-            entry: topEnd,
-            stop: botEnd - startSpread * 0.15,
-            target: topEnd + startSpread,
-            startIdx, endIdx
+            entry: topEnd, stop: botEnd - startSpread * 0.15, target: topEnd + startSpread, startIdx, endIdx
           });
         } else if (topSlope > 0 && botSlope > 0 && endSpread < startSpread * 0.88) {
           patterns.push({
-            name: 'Rising Wedge',
-            bias: 'BEARISH',
+            name: 'Rising Wedge', bias: 'BEARISH',
             wedge: { startIdx, endIdx, topStart, topEnd, botStart, botEnd },
-            entry: botEnd,
-            stop: topEnd + startSpread * 0.15,
-            target: botEnd - startSpread,
-            startIdx, endIdx
+            entry: botEnd, stop: topEnd + startSpread * 0.15, target: botEnd - startSpread, startIdx, endIdx
           });
         } else if (topSlope < 0 && botSlope > 0 && endSpread < startSpread * 0.78) {
           const isBull = currPrice >= (topEnd + botEnd) / 2;
           patterns.push({
-            name: isBull ? 'Bullish Pennant' : 'Bearish Pennant',
-            bias: isBull ? 'BULLISH' : 'BEARISH',
+            name: isBull ? 'Bullish Pennant' : 'Bearish Pennant', bias: isBull ? 'BULLISH' : 'BEARISH',
             wedge: { startIdx, endIdx, topStart, topEnd, botStart, botEnd },
-            entry: isBull ? topEnd : botEnd,
-            stop: isBull ? botEnd : topEnd,
-            target: isBull ? topEnd + startSpread : botEnd - startSpread,
-            startIdx, endIdx
-          });
-        } else if (Math.abs(endSpread - startSpread) / startSpread < 0.18) {
-          const isBull = currPrice >= (topEnd + botEnd) / 2;
-          patterns.push({
-            name: isBull ? 'Bullish Rectangle' : 'Bearish Rectangle',
-            bias: isBull ? 'BULLISH' : 'BEARISH',
-            wedge: { startIdx, endIdx, topStart: Math.max(h1.price, h2.price), topEnd: Math.max(h1.price, h2.price), botStart: Math.min(l1.price, l2.price), botEnd: Math.min(l1.price, l2.price) },
-            entry: isBull ? Math.max(h1.price, h2.price) : Math.min(l1.price, l2.price),
-            stop: isBull ? Math.min(l1.price, l2.price) : Math.max(h1.price, h2.price),
-            target: isBull ? Math.max(h1.price, h2.price) + startSpread : Math.min(l1.price, l2.price) - startSpread,
-            startIdx, endIdx
+            entry: isBull ? topEnd : botEnd, stop: isBull ? botEnd : topEnd,
+            target: isBull ? topEnd + startSpread : botEnd - startSpread, startIdx, endIdx
           });
         }
       }
     }
-
     return patterns.slice(-2);
   }
 
@@ -729,13 +812,9 @@
 
     const swings = findSwings(candles, 4, 4);
     const bands = computeTrendBands(candles, 32);
-    const structures = [];
-    const zones = [];
-    const signals = [];
+    const structures = [], zones = [], signals = [];
 
-    let trend = 'Uptrend';
-    let lastHigh = null;
-    let lastLow = null;
+    let trend = 'Uptrend', lastHigh = null, lastLow = null;
 
     for (let i = 10; i < candles.length; i++) {
       const c = candles[i];
@@ -749,13 +828,9 @@
         const isChoch = trend === 'Downtrend';
         structures.push({
           type: isChoch ? 'Major CHoCH' : (i - lastHigh.index > 10 ? 'Major BoS' : 'Minor BoS'),
-          fromIdx: lastHigh.index,
-          toIdx: i,
-          price: lastHigh.price,
-          bullish: true
+          fromIdx: lastHigh.index, toIdx: i, price: lastHigh.price, bullish: true
         });
         trend = 'Uptrend';
-
         const originLow = Math.min(...candles.slice(Math.max(0, lastHigh.index - 3), i).map(x => x.low));
         const originHigh = originLow + (c.high - c.low) * 0.9;
         zones.push({ type: 'DEMAND / POI', startIdx: Math.max(0, lastHigh.index - 2), top: originHigh, bottom: originLow, bull: true });
@@ -767,13 +842,9 @@
         const isChoch = trend === 'Uptrend';
         structures.push({
           type: isChoch ? 'Major CHoCH' : (i - lastLow.index > 10 ? 'Major BoS' : 'Minor BoS'),
-          fromIdx: lastLow.index,
-          toIdx: i,
-          price: lastLow.price,
-          bullish: false
+          fromIdx: lastLow.index, toIdx: i, price: lastLow.price, bullish: false
         });
         trend = 'Downtrend';
-
         const originHigh = Math.max(...candles.slice(Math.max(0, lastLow.index - 3), i).map(x => x.high));
         const originLow = originHigh - (c.high - c.low) * 0.9;
         zones.push({ type: 'SUPPLY / POI', startIdx: Math.max(0, lastLow.index - 2), top: originHigh, bottom: originLow, bull: false });
@@ -781,12 +852,8 @@
       }
     }
 
-    swings.highs.slice(-5).forEach(h => {
-      signals.push({ index: h.index, type: 'TOP', price: h.price });
-    });
-
-    const patterns = detectChartPatterns(candles, swings);
-    state.detectedPatterns = patterns;
+    swings.highs.slice(-5).forEach(h => signals.push({ index: h.index, type: 'TOP', price: h.price }));
+    state.detectedPatterns = detectChartPatterns(candles, swings);
 
     const lastBar = candles[candles.length - 1];
     const recentATR = bands[bands.length - 1].upper - bands[bands.length - 1].mid;
@@ -809,31 +876,20 @@
       zones: zones.slice(-4),
       signals: signals.slice(-14),
       bands,
-      longSetup: {
-        entry: longEntry,
-        tp1: longEntry + longRisk * 1.2,
-        tp2: longEntry + longRisk * 2.2,
-        tp3: longEntry + longRisk * 3.5,
-        sl: longSL
-      },
-      shortSetup: {
-        entry: shortEntry,
-        tp1: shortEntry - shortRisk * 1.2,
-        tp2: shortEntry - shortRisk * 2.2,
-        tp3: shortEntry - shortRisk * 3.5,
-        sl: shortSL
-      }
+      longSetup: { entry: longEntry, tp1: longEntry + longRisk * 1.2, tp2: longEntry + longRisk * 2.2, tp3: longEntry + longRisk * 3.5, sl: longSL },
+      shortSetup: { entry: shortEntry, tp1: shortEntry - shortRisk * 1.2, tp2: shortEntry - shortRisk * 2.2, tp3: shortEntry - shortRisk * 3.5, sl: shortSL }
     };
 
     updateDashboardTable();
-    checkAutoEA();
+    if (state.appMode === 'demo') checkAutoEA();
   }
 
-  function fmt(num) {
+  function fmt(num, customDecimals = null) {
     if (num == null || isNaN(num)) return '-';
+    const d = customDecimals !== null ? customDecimals : state.decimals;
     return Number(num).toLocaleString('en-US', {
-      minimumFractionDigits: state.decimals,
-      maximumFractionDigits: state.decimals
+      minimumFractionDigits: d,
+      maximumFractionDigits: d
     });
   }
 
@@ -863,7 +919,7 @@
       patEl.textContent = `${p.name} (${p.bias === 'BULLISH' ? '▲' : '▼'})`;
       patEl.style.color = p.bias === 'BULLISH' ? '#00e676' : '#ff5252';
     } else {
-      patEl.textContent = 'Scanning Structure...';
+      patEl.textContent = 'Scanning...';
       patEl.style.color = '#ffd54f';
     }
 
@@ -886,30 +942,25 @@
     document.getElementById('hudL').textContent = fmt(last.low);
     document.getElementById('hudC').textContent = fmt(last.close);
 
-    const spread = Math.max(Math.pow(10, -state.decimals) * 5, last.close * 0.00012);
+    const spread = Math.max(Math.pow(10, -state.decimals) * 2, last.close * 0.0001);
     document.getElementById('sellPriceTxt').textContent = fmt(last.close);
     document.getElementById('buyPriceTxt').textContent = fmt(last.close + spread);
     document.getElementById('spreadTxt').textContent = spread.toFixed(state.decimals);
   }
 
-  function openOrder(side, reason = 'Manual SMC') {
+  // ==========================================
+  // 4. DEMO PORTFOLIO & AUTO EA
+  // ==========================================
+  function openOrder(side, reason = 'Manual Demo') {
+    if (state.appMode !== 'demo') return;
     const last = state.candles[state.candles.length - 1];
     if (!last) return;
     const setup = side === 'BUY' ? state.smc.longSetup : state.smc.shortSetup;
     const lot = parseFloat(document.getElementById('calcLotTxt').textContent) || 0.1;
 
     state.orders.push({
-      id: state.orderSeq++,
-      symbol: state.symbol,
-      side,
-      reason,
-      lot,
-      entry: last.close,
-      sl: setup.sl,
-      tp1: setup.tp1,
-      tp2: setup.tp2,
-      beMoved: false,
-      pnl: 0
+      id: state.orderSeq++, symbol: state.symbol, side, reason, lot,
+      entry: last.close, sl: setup.sl, tp1: setup.tp1, tp2: setup.tp2, beMoved: false, pnl: 0
     });
     renderOrdersTable();
   }
@@ -924,7 +975,7 @@
   }
 
   function checkAutoEA() {
-    if (!state.autoEA || state.orders.length >= 2) return;
+    if (state.appMode !== 'demo' || !state.autoEA || state.orders.length >= 2) return;
     const lastIdx = state.candles.length - 1;
     if (state.lastAutoSignalBar === lastIdx) return;
 
@@ -982,7 +1033,7 @@
     const tbody = document.getElementById('ordersBody');
     const last = state.candles[state.candles.length - 1];
     if (state.orders.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="11" style="color:#787b86; text-align:center;">ยังไม่มีออเดอร์เปิดอยู่ — กดปุ่ม ซื้อ/ขาย ด้านบน หรือเปิดโหมด Auto EA</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="color:#787b86; text-align:center;">โหมดทดลองเทรด — กดปุ่ม ซื้อ (LONG) หรือ ขาย (SHORT) ด้านบนเพื่อซ้อมเปิดออเดอร์</td></tr>`;
       return;
     }
 
@@ -1004,6 +1055,9 @@
   }
   window.__closeOrd = closeOrder;
 
+  // ==========================================
+  // 5. CHART CANVAS RENDERING
+  // ==========================================
   function resizeCanvas() {
     const rect = document.getElementById('chartContainer').getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
@@ -1013,22 +1067,56 @@
   }
 
   function getVisibleRange(width) {
-    const rightMarginPx = 68;
-    const chartW = Math.max(100, width - rightMarginPx);
+    const chartW = Math.max(100, width - PRICE_AXIS_WIDTH);
     const visibleCount = Math.floor(chartW / state.barWidth);
     const total = state.candles.length;
-    const endIdx = Math.min(total - 1, Math.max(10, total - 1 - Math.floor(state.panOffset)));
+    const endIdx = Math.min(total - 1, Math.max(8, total - 1 - Math.floor(state.panOffset)));
     const startIdx = Math.max(0, endIdx - visibleCount + state.offsetBars);
-    return { startIdx, endIdx, chartW, rightMarginPx };
+    return { startIdx, endIdx, chartW };
   }
 
-  function indexToX(idx, startIdx) {
-    return (idx - startIdx) * state.barWidth + state.barWidth * 0.5;
+  function computePriceBounds(startIdx, endIdx) {
+    let rawMin = Infinity, rawMax = -Infinity;
+    for (let i = startIdx; i <= endIdx; i++) {
+      const c = state.candles[i];
+      if (!c) continue;
+      if (c.low < rawMin) rawMin = c.low;
+      if (c.high > rawMax) rawMax = c.high;
+      if (state.showBands && state.smc.bands[i]) {
+        rawMin = Math.min(rawMin, state.smc.bands[i].lower);
+        rawMax = Math.max(rawMax, state.smc.bands[i].upper);
+      }
+    }
+    const baseSpan = Math.max(0.0001, rawMax - rawMin);
+    const mid = (rawMax + rawMin) / 2 + state.pricePanOffset;
+    const halfSpan = (baseSpan * 0.62) / state.priceZoom;
+    return { minP: mid - halfSpan, maxP: mid + halfSpan };
   }
 
-  function xToIndex(x, startIdx) {
-    return Math.round((x - state.barWidth * 0.5) / state.barWidth + startIdx);
+  function getNicePriceTicks(minP, maxP, targetTicks = 11) {
+    const range = maxP - minP;
+    if (range <= 0) return { ticks: [minP], step: 1 };
+    const roughStep = range / targetTicks;
+    const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+    const norm = roughStep / mag;
+    let niceNorm = 1;
+    if (norm <= 1) niceNorm = 1;
+    else if (norm <= 2) niceNorm = 2;
+    else if (norm <= 2.5) niceNorm = 2.5;
+    else if (norm <= 5) niceNorm = 5;
+    else niceNorm = 10;
+
+    const step = niceNorm * mag;
+    const firstTick = Math.ceil(minP / step) * step;
+    const ticks = [];
+    for (let v = firstTick; v <= maxP; v += step) {
+      ticks.push(+v.toFixed(6));
+    }
+    return { ticks, step };
   }
+
+  function indexToX(idx, startIdx) { return (idx - startIdx) * state.barWidth + state.barWidth * 0.5; }
+  function xToIndex(x, startIdx) { return Math.round((x - state.barWidth * 0.5) / state.barWidth + startIdx); }
 
   function drawChart() {
     const rect = document.getElementById('chartContainer').getBoundingClientRect();
@@ -1047,38 +1135,27 @@
     }
 
     const { startIdx, endIdx, chartW } = getVisibleRange(W);
-
-    let minP = Infinity, maxP = -Infinity;
-    for (let i = startIdx; i <= endIdx; i++) {
-      const c = state.candles[i];
-      if (!c) continue;
-      if (c.low < minP) minP = c.low;
-      if (c.high > maxP) maxP = c.high;
-      if (state.showBands && state.smc.bands[i]) {
-        minP = Math.min(minP, state.smc.bands[i].lower);
-        maxP = Math.max(maxP, state.smc.bands[i].upper);
-      }
-    }
-    const pad = (maxP - minP) * 0.12 || 1;
-    minP -= pad;
-    maxP += pad;
+    const { minP, maxP } = computePriceBounds(startIdx, endIdx);
 
     const priceToY = (p) => chartH - ((p - minP) / (maxP - minP)) * chartH;
     const yToPrice = (y) => minP + ((chartH - y) / chartH) * (maxP - minP);
 
-    ctx.strokeStyle = 'rgba(42, 46, 57, 0.55)';
+    const { ticks, step } = getNicePriceTicks(minP, maxP, 11);
+    const axisDecimals = Math.max(state.decimals, step < 0.001 ? 5 : step < 0.01 ? 4 : step < 0.1 ? 3 : 2);
+
     ctx.lineWidth = 1;
-    const priceSteps = 7;
-    for (let s = 0; s <= priceSteps; s++) {
-      const y = (chartH / priceSteps) * s;
+    ticks.forEach(tVal => {
+      const y = priceToY(tVal);
+      if (y < 4 || y > chartH - 4) return;
+      ctx.strokeStyle = 'rgba(42, 46, 57, 0.55)';
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
-    }
+    });
 
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
     ctx.font = 'bold 46px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${state.symbol}, ${state.timeframe.toUpperCase()}`, chartW * 0.45, chartH * 0.48);
+    ctx.fillText(`${state.symbol}, ${state.timeframe.toUpperCase()}`, chartW * 0.52, chartH * 0.5);
     ctx.restore();
 
     if (state.showBands && state.smc.bands.length === state.candles.length) {
@@ -1159,10 +1236,8 @@
         if (pat.wedge) {
           const x1 = indexToX(pat.wedge.startIdx, startIdx);
           const x2 = indexToX(pat.wedge.endIdx, startIdx);
-          const yTop1 = priceToY(pat.wedge.topStart);
-          const yTop2 = priceToY(pat.wedge.topEnd);
-          const yBot1 = priceToY(pat.wedge.botStart);
-          const yBot2 = priceToY(pat.wedge.botEnd);
+          const yTop1 = priceToY(pat.wedge.topStart), yTop2 = priceToY(pat.wedge.topEnd);
+          const yBot1 = priceToY(pat.wedge.botStart), yBot2 = priceToY(pat.wedge.botEnd);
 
           ctx.beginPath();
           ctx.moveTo(x1, yTop1); ctx.lineTo(x2, yTop2);
@@ -1178,10 +1253,8 @@
         }
 
         if (pat.p1 && pat.p2) {
-          const x1 = indexToX(pat.p1.index, startIdx);
-          const y1 = priceToY(pat.p1.price);
-          const x2 = indexToX(pat.p2.index, startIdx);
-          const y2 = priceToY(pat.p2.price);
+          const x1 = indexToX(pat.p1.index, startIdx), y1 = priceToY(pat.p1.price);
+          const x2 = indexToX(pat.p2.index, startIdx), y2 = priceToY(pat.p2.price);
           const yNeck = priceToY(pat.neckline);
 
           ctx.strokeStyle = color;
@@ -1199,8 +1272,7 @@
           ctx.lineWidth = 2;
           ctx.beginPath();
           pat.points.forEach((pt, idx) => {
-            const px = indexToX(pt.index, startIdx);
-            const py = priceToY(pt.price);
+            const px = indexToX(pt.index, startIdx), py = priceToY(pt.price);
             if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           });
           ctx.stroke();
@@ -1214,24 +1286,22 @@
           ctx.setLineDash([]);
         }
 
-        const xEnd = Math.min(chartW - 95, indexToX(pat.endIdx, startIdx));
-        const levels = [
+        const xEnd = Math.min(chartW - 125, indexToX(pat.endIdx, startIdx));
+        [
           { label: `${pat.name} Target`, val: pat.target, col: '#00e676' },
           { label: 'Entry', val: pat.entry, col: '#ffd54f' },
           { label: 'Stop', val: pat.stop, col: '#ff5252' }
-        ];
-        levels.forEach(lv => {
+        ].forEach(lv => {
           const ly = priceToY(lv.val);
           if (ly > 10 && ly < chartH - 10) {
             ctx.strokeStyle = lv.col;
             ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(xEnd, ly); ctx.lineTo(xEnd + 36, ly); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(xEnd, ly); ctx.lineTo(xEnd + 32, ly); ctx.stroke();
             ctx.fillStyle = lv.col;
             ctx.font = 'bold 10px sans-serif';
-            ctx.fillText(`${lv.label}: ${fmt(lv.val)}`, xEnd + 40, ly + 3);
+            ctx.fillText(`${lv.label}: ${fmt(lv.val)}`, xEnd + 36, ly + 3);
           }
         });
-
         ctx.restore();
       });
     }
@@ -1244,10 +1314,8 @@
       const isUp = c.close >= c.open;
       const col = isUp ? '#089981' : '#f23645';
 
-      const yHigh = priceToY(c.high);
-      const yLow = priceToY(c.low);
-      const yOpen = priceToY(c.open);
-      const yClose = priceToY(c.close);
+      const yHigh = priceToY(c.high), yLow = priceToY(c.low);
+      const yOpen = priceToY(c.open), yClose = priceToY(c.close);
 
       ctx.strokeStyle = col;
       ctx.lineWidth = 1;
@@ -1265,45 +1333,42 @@
         const x = indexToX(sig.index, startIdx);
         const y = priceToY(sig.price);
 
-        if (sig.type === 'BUY') {
-          drawBadge(x, y + 18, 'BUY', '#1b7a43', '#fff', 'up');
-        } else if (sig.type === 'SELL') {
-          drawBadge(x, y - 22, 'SELL', '#d32f2f', '#fff', 'down');
-        } else if (sig.type === 'TOP') {
-          drawBadge(x, y - 16, 'Top ▼', '#8d6e1f', '#fff', 'none');
-        }
+        if (sig.type === 'BUY') drawBadge(x, y + 18, 'BUY', '#1b7a43', '#fff', 'up');
+        else if (sig.type === 'SELL') drawBadge(x, y - 22, 'SELL', '#d32f2f', '#fff', 'down');
+        else if (sig.type === 'TOP') drawBadge(x, y - 16, 'Top ▼', '#8d6e1f', '#fff', 'none');
       });
     }
 
-    state.orders.forEach(o => {
-      if (o.symbol !== state.symbol) return;
-      [
-        { p: o.entry, txt: `${o.side} #${o.id}`, col: '#2962ff' },
-        { p: o.sl, txt: `SL #${o.id}`, col: '#f23645' },
-        { p: o.tp2, txt: `TP #${o.id}`, col: '#089981' }
-      ].forEach(line => {
-        const ly = priceToY(line.p);
-        if (ly >= 0 && ly <= chartH) {
-          ctx.save();
-          ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = line.col;
-          ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(chartW, ly); ctx.stroke();
-          ctx.fillStyle = line.col;
-          ctx.fillRect(4, ly - 9, 58, 15);
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText(line.txt, 8, ly + 2);
-          ctx.restore();
-        }
+    // Active Demo Orders Lines (Shown ONLY in Demo Mode)
+    if (state.appMode === 'demo') {
+      state.orders.forEach(o => {
+        if (o.symbol !== state.symbol) return;
+        [
+          { p: o.entry, txt: `${o.side} #${o.id}`, col: '#2962ff' },
+          { p: o.sl, txt: `SL #${o.id}`, col: '#f23645' },
+          { p: o.tp2, txt: `TP #${o.id}`, col: '#089981' }
+        ].forEach(line => {
+          const ly = priceToY(line.p);
+          if (ly >= 0 && ly <= chartH) {
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = line.col;
+            ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(chartW, ly); ctx.stroke();
+            ctx.fillStyle = line.col;
+            ctx.fillRect(chartW - 64, ly - 8, 60, 15);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(line.txt, chartW - 60, ly + 3);
+            ctx.restore();
+          }
+        });
       });
-    });
+    }
 
     const allDrawings = state.tempDrawing ? [...state.drawings, state.tempDrawing] : state.drawings;
     allDrawings.forEach(d => {
-      const x1 = indexToX(d.i1, startIdx);
-      const y1 = priceToY(d.p1);
-      const x2 = indexToX(d.i2, startIdx);
-      const y2 = priceToY(d.p2);
+      const x1 = indexToX(d.i1, startIdx), y1 = priceToY(d.p1);
+      const x2 = indexToX(d.i2, startIdx), y2 = priceToY(d.p2);
 
       ctx.save();
       ctx.strokeStyle = '#29b6f6';
@@ -1335,18 +1400,24 @@
       ctx.restore();
     });
 
+    // Right Price Axis
     ctx.fillStyle = '#131722';
-    ctx.fillRect(chartW, 0, W - chartW, H);
+    ctx.fillRect(chartW, 0, PRICE_AXIS_WIDTH, H);
     ctx.strokeStyle = '#2a2e39';
     ctx.beginPath(); ctx.moveTo(chartW, 0); ctx.lineTo(chartW, H); ctx.stroke();
 
-    ctx.fillStyle = '#787b86';
+    ctx.fillStyle = '#8e929f';
     ctx.font = '11px monospace';
-    for (let s = 0; s <= priceSteps; s++) {
-      const y = (chartH / priceSteps) * s;
-      const pVal = yToPrice(y);
-      if (y > 12 && y < chartH - 8) ctx.fillText(fmt(pVal), chartW + 6, y + 4);
-    }
+    ctx.textAlign = 'right';
+    ticks.forEach(tVal => {
+      const y = priceToY(tVal);
+      if (y > 12 && y < chartH - 8) {
+        ctx.strokeStyle = '#363a45';
+        ctx.beginPath(); ctx.moveTo(chartW, y); ctx.lineTo(chartW + 4, y); ctx.stroke();
+        ctx.fillText(fmt(tVal, axisDecimals), chartW + PRICE_AXIS_WIDTH - 6, y + 4);
+      }
+    });
+    ctx.textAlign = 'left';
 
     const lastBar = state.candles[state.candles.length - 1];
     if (lastBar) {
@@ -1360,11 +1431,14 @@
       ctx.beginPath(); ctx.moveTo(0, lastY); ctx.lineTo(chartW, lastY); ctx.stroke();
       ctx.restore();
 
+      const clampedY = Math.max(10, Math.min(chartH - 10, lastY));
       ctx.fillStyle = badgeCol;
-      ctx.fillRect(chartW, lastY - 10, W - chartW, 20);
+      ctx.fillRect(chartW + 1, clampedY - 10, PRICE_AXIS_WIDTH - 2, 20);
       ctx.fillStyle = '#fff';
       ctx.font = 'bold 11px monospace';
-      ctx.fillText(fmt(lastBar.close), chartW + 5, lastY + 4);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(lastBar.close, axisDecimals), chartW + PRICE_AXIS_WIDTH - 6, clampedY + 4);
+      ctx.textAlign = 'left';
     }
 
     ctx.fillStyle = '#131722';
@@ -1394,10 +1468,12 @@
 
       const hoverPrice = yToPrice(state.mouseY);
       ctx.fillStyle = '#363a45';
-      ctx.fillRect(chartW, state.mouseY - 10, W - chartW, 20);
+      ctx.fillRect(chartW + 1, state.mouseY - 10, PRICE_AXIS_WIDTH - 2, 20);
       ctx.fillStyle = '#fff';
       ctx.font = '11px monospace';
-      ctx.fillText(fmt(hoverPrice), chartW + 5, state.mouseY + 4);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(hoverPrice, axisDecimals), chartW + PRICE_AXIS_WIDTH - 6, state.mouseY + 4);
+      ctx.textAlign = 'left';
     }
 
     requestAnimationFrame(drawChart);
@@ -1425,14 +1501,22 @@
     ctx.restore();
   }
 
+  // ==========================================
+  // 6. INTERACTIONS
+  // ==========================================
   function initInteractions() {
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
+
+    document.getElementById('menuLiveBtn').addEventListener('click', () => switchAppMode('live'));
+    document.getElementById('menuDemoBtn').addEventListener('click', () => switchAppMode('demo'));
 
     document.getElementById('symbolSelect').addEventListener('change', (e) => {
       state.symbol = e.target.value;
       loadMarketData();
     });
+
+    document.getElementById('btnReconnect').addEventListener('click', loadMarketData);
 
     document.querySelectorAll('.tf-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1443,6 +1527,20 @@
       });
     });
 
+    document.getElementById('btnZoomIn').addEventListener('click', () => { state.barWidth = Math.min(36, state.barWidth * 1.25); });
+    document.getElementById('btnZoomOut').addEventListener('click', () => { state.barWidth = Math.max(2.5, state.barWidth * 0.8); });
+    document.getElementById('btnAutoScale').addEventListener('click', () => { state.priceZoom = 1.0; state.pricePanOffset = 0; });
+    document.getElementById('btnResetChart').addEventListener('click', () => {
+      state.barWidth = 9; state.panOffset = 0; state.priceZoom = 1.0; state.pricePanOffset = 0;
+    });
+
+    let tableCollapsed = false;
+    document.getElementById('btnToggleTable').addEventListener('click', () => {
+      tableCollapsed = !tableCollapsed;
+      document.getElementById('smcTableBody').style.display = tableCollapsed ? 'none' : 'table';
+      document.getElementById('tblCollapseIcon').textContent = tableCollapsed ? '▸' : '▾';
+    });
+
     const bindToggle = (id, key, labelOn, labelOff) => {
       const btn = document.getElementById(id);
       btn.addEventListener('click', () => {
@@ -1451,16 +1549,20 @@
         btn.className = `tb-btn ${state[key] ? 'toggle-on' : 'toggle-off'}`;
       });
     };
-    bindToggle('btnToggleSMC', 'showSMC', 'SMC Structure: ON', 'SMC Structure: OFF');
-    bindToggle('btnTogglePatterns', 'showPatterns', 'Chart Patterns: ON', 'Chart Patterns: OFF');
-    bindToggle('btnToggleBands', 'showBands', 'Trend Bands: ON', 'Trend Bands: OFF');
+    bindToggle('btnToggleSMC', 'showSMC', 'SMC: ON', 'SMC: OFF');
+    bindToggle('btnTogglePatterns', 'showPatterns', 'Patterns: ON', 'Patterns: OFF');
+    bindToggle('btnToggleBands', 'showBands', 'Bands: ON', 'Bands: OFF');
     bindToggle('btnAutoEA', 'autoEA', '🤖 Auto EA: ON', '🤖 Auto EA: OFF');
-    bindToggle('btnAutoBE', 'autoBE', '🛡️ Auto Breakeven TP1: ON', '🛡️ Auto Breakeven TP1: OFF');
+    bindToggle('btnAutoBE', 'autoBE', '🛡️ Auto BE TP1: ON', '🛡️ Auto BE TP1: OFF');
 
     document.getElementById('riskPctInput').addEventListener('input', updateDashboardTable);
-    document.getElementById('quickBuyBtn').addEventListener('click', () => openOrder('BUY', 'Quick Buy'));
-    document.getElementById('quickSellBtn').addEventListener('click', () => openOrder('SELL', 'Quick Sell'));
-    document.getElementById('btnResetChart').addEventListener('click', () => { state.barWidth = 9; state.panOffset = 0; });
+    document.getElementById('quickBuyBtn').addEventListener('click', () => openOrder('BUY', 'Manual Demo Buy'));
+    document.getElementById('quickSellBtn').addEventListener('click', () => openOrder('SELL', 'Manual Demo Sell'));
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      state.balance = 10000;
+      state.orders = [];
+      updateOrdersPnL();
+    });
 
     document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1473,29 +1575,44 @@
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 0.88;
-      state.barWidth = Math.min(28, Math.max(3, state.barWidth * factor));
+      const factor = e.deltaY < 0 ? 1.14 : 0.88;
+      if (e.shiftKey || e.altKey) {
+        state.priceZoom = Math.min(8, Math.max(0.25, state.priceZoom * factor));
+      } else {
+        state.barWidth = Math.min(36, Math.max(2.5, state.barWidth * factor));
+      }
     }, { passive: false });
+
+    canvas.addEventListener('dblclick', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      if (e.clientX - rect.left >= rect.width - PRICE_AXIS_WIDTH) {
+        state.priceZoom = 1.0;
+        state.pricePanOffset = 0;
+      }
+    });
 
     canvas.addEventListener('mousedown', (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      const { startIdx, endIdx } = getVisibleRange(rect.width);
+      const { startIdx, endIdx, chartW } = getVisibleRange(rect.width);
       const chartH = rect.height - 26;
 
+      if (x >= chartW) {
+        state.dragMode = 'priceScale';
+        state.dragStartY = e.clientY;
+        state.dragStartPriceZoom = state.priceZoom;
+        return;
+      }
+
       if (state.activeTool === 'cursor') {
-        state.isDragging = true;
+        state.dragMode = 'pan';
         state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
         state.dragStartPan = state.panOffset;
+        state.dragStartPricePan = state.pricePanOffset;
       } else {
-        let minP = Infinity, maxP = -Infinity;
-        for (let i = startIdx; i <= endIdx; i++) {
-          const c = state.candles[i];
-          if (c) { minP = Math.min(minP, c.low); maxP = Math.max(maxP, c.high); }
-        }
-        const pad = (maxP - minP) * 0.12 || 1;
-        minP -= pad; maxP += pad;
+        const { minP, maxP } = computePriceBounds(startIdx, endIdx);
         const price = minP + ((chartH - y) / chartH) * (maxP - minP);
         const idx = xToIndex(x, startIdx);
 
@@ -1511,32 +1628,68 @@
       const rect = canvas.getBoundingClientRect();
       state.mouseX = e.clientX - rect.left;
       state.mouseY = e.clientY - rect.top;
+      const chartW = rect.width - PRICE_AXIS_WIDTH;
+      const chartH = rect.height - 26;
 
-      if (state.isDragging) {
+      if (!state.dragMode) {
+        canvas.style.cursor = state.mouseX >= chartW ? 'ns-resize' : 'crosshair';
+      }
+
+      if (state.dragMode === 'priceScale') {
+        const dy = state.dragStartY - e.clientY;
+        state.priceZoom = Math.min(8, Math.max(0.25, state.dragStartPriceZoom * Math.exp(dy * 0.008)));
+      } else if (state.dragMode === 'pan') {
         const dx = e.clientX - state.dragStartX;
-        state.panOffset = Math.max(0, Math.min(state.candles.length - 25, state.dragStartPan + dx / state.barWidth));
+        state.panOffset = Math.max(0, Math.min(state.candles.length - 20, state.dragStartPan + dx / state.barWidth));
+
+        if (state.priceZoom !== 1.0) {
+          const { startIdx, endIdx } = getVisibleRange(rect.width);
+          const { minP, maxP } = computePriceBounds(startIdx, endIdx);
+          const dy = e.clientY - state.dragStartY;
+          state.pricePanOffset = state.dragStartPricePan + (dy / chartH) * (maxP - minP);
+        }
       } else if (state.tempDrawing) {
         const { startIdx, endIdx } = getVisibleRange(rect.width);
-        const chartH = rect.height - 26;
-        let minP = Infinity, maxP = -Infinity;
-        for (let i = startIdx; i <= endIdx; i++) {
-          const c = state.candles[i];
-          if (c) { minP = Math.min(minP, c.low); maxP = Math.max(maxP, c.high); }
-        }
-        const pad = (maxP - minP) * 0.12 || 1;
-        minP -= pad; maxP += pad;
+        const { minP, maxP } = computePriceBounds(startIdx, endIdx);
         state.tempDrawing.i2 = xToIndex(state.mouseX, startIdx);
         state.tempDrawing.p2 = minP + ((chartH - state.mouseY) / chartH) * (maxP - minP);
       }
     });
 
     window.addEventListener('mouseup', () => {
-      state.isDragging = false;
+      state.dragMode = null;
       if (state.tempDrawing) {
         state.drawings.push(state.tempDrawing);
         state.tempDrawing = null;
       }
     });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        state.pinchStartDist = Math.hypot(dx, dy);
+        state.pinchStartBarW = state.barWidth;
+      } else if (e.touches.length === 1) {
+        state.dragMode = 'pan';
+        state.dragStartX = e.touches[0].clientX;
+        state.dragStartPan = state.panOffset;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && state.pinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        state.barWidth = Math.min(36, Math.max(2.5, state.pinchStartBarW * (dist / state.pinchStartDist)));
+      } else if (e.touches.length === 1 && state.dragMode === 'pan') {
+        const dx = e.touches[0].clientX - state.dragStartX;
+        state.panOffset = Math.max(0, Math.min(state.candles.length - 20, state.dragStartPan + dx / state.barWidth));
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => { state.dragMode = null; state.pinchStartDist = 0; });
 
     const modal = document.getElementById('patternModal');
     document.getElementById('btnPatternGuide').addEventListener('click', () => {
@@ -1571,7 +1724,7 @@
   }
 
   initInteractions();
-  loadMarketData();
+  switchAppMode('live'); // เริ่มต้นที่หน้ากราฟสดเป็นค่าเริ่มต้น
   requestAnimationFrame(drawChart);
 })();
 </script>
