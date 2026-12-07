@@ -78,9 +78,10 @@
     .chart-wrap { flex: 1; position: relative; background: var(--bg-main); overflow: hidden; }
     canvas#chartCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
-    /* Floating Top-Left HUD (TradingView OHLC + Quick Order) */
+    /* Floating Top-Left HUD (TradingView OHLC + Quick Order + SMC Panel) */
     .hud-topleft {
-      position: absolute; top: 10px; left: 12px; pointer-events: none; display: flex; flex-direction: column; gap: 6px; z-index: 5;
+      position: absolute; top: 10px; left: 12px; pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px; z-index: 5; align-items: flex-start;
     }
     .ohlc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; }
     .sym-title { font-weight: 700; font-size: 14px; color: #fff; }
@@ -100,9 +101,9 @@
     .trade-sub { font-size: 10px; opacity: 0.85; }
     .spread-badge { font-size: 11px; color: var(--text-muted); font-family: monospace; }
 
-    /* Floating SMC EA Dashboard (Top-Right like reference image) */
+    /* Floating SMC EA Dashboard (Top-Left) */
     .smc-panel {
-      position: absolute; top: 10px; right: 68px; width: 220px;
+      pointer-events: auto; width: 215px;
       background: rgba(22, 26, 37, 0.92); border: 1px solid #363a45; border-radius: 4px;
       font-size: 11px; z-index: 6; backdrop-filter: blur(4px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
@@ -226,7 +227,7 @@
     <div class="chart-wrap" id="chartContainer">
       <canvas id="chartCanvas"></canvas>
 
-      <!-- Top-Left OHLC & Quick Trade -->
+      <!-- Top-Left OHLC + Quick Trade + SMC EA Dashboard Table -->
       <div class="hud-topleft">
         <div class="ohlc-row">
           <span class="sym-title" id="hudSymbol">PAXGUSDT · 5 · BINANCE LIVE</span>
@@ -246,28 +247,27 @@
             <span class="trade-sub">ซื้อ (LONG)</span>
           </button>
         </div>
-      </div>
 
-      <!-- Top-Right SMC EA Dashboard Table -->
-      <div class="smc-panel">
-        <table class="smc-table">
-          <tr><th class="hdr-long">Long-Buy</th><th class="hdr-long">Value</th></tr>
-          <tr><td class="hdr-dark">Entry</td><td class="val-green" id="tblLongEntry">-</td></tr>
-          <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblLongTP1">-</td></tr>
-          <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblLongTP2">-</td></tr>
-          <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblLongTP3">-</td></tr>
-          <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblLongSL">-</td></tr>
+        <div class="smc-panel">
+          <table class="smc-table">
+            <tr><th class="hdr-long">Long-Buy</th><th class="hdr-long">Value</th></tr>
+            <tr><td class="hdr-dark">Entry</td><td class="val-green" id="tblLongEntry">-</td></tr>
+            <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblLongTP1">-</td></tr>
+            <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblLongTP2">-</td></tr>
+            <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblLongTP3">-</td></tr>
+            <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblLongSL">-</td></tr>
 
-          <tr><th class="hdr-short">Short-Sell</th><th class="hdr-short">Value</th></tr>
-          <tr><td class="hdr-dark">Entry</td><td class="val-red" id="tblShortEntry">-</td></tr>
-          <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblShortTP1">-</td></tr>
-          <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblShortTP2">-</td></tr>
-          <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblShortTP3">-</td></tr>
-          <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblShortSL">-</td></tr>
+            <tr><th class="hdr-short">Short-Sell</th><th class="hdr-short">Value</th></tr>
+            <tr><td class="hdr-dark">Entry</td><td class="val-red" id="tblShortEntry">-</td></tr>
+            <tr><td class="hdr-dark">TP1</td><td class="val-green" id="tblShortTP1">-</td></tr>
+            <tr><td class="hdr-dark">TP2</td><td class="val-green" id="tblShortTP2">-</td></tr>
+            <tr><td class="hdr-dark">TP3</td><td class="val-green" id="tblShortTP3">-</td></tr>
+            <tr><td class="hdr-dark">SL</td><td class="val-red" id="tblShortSL">-</td></tr>
 
-          <tr><td class="status-blue">Status</td><td class="status-up" id="tblTrendStatus">Uptrend</td></tr>
-          <tr><td class="hdr-dark">Pattern</td><td class="pattern-row" id="tblActivePattern">Scanning...</td></tr>
-        </table>
+            <tr><td class="status-blue">Status</td><td class="status-up" id="tblTrendStatus">Uptrend</td></tr>
+            <tr><td class="hdr-dark">Pattern</td><td class="pattern-row" id="tblActivePattern">Scanning...</td></tr>
+          </table>
+        </div>
       </div>
     </div>
   </div>
